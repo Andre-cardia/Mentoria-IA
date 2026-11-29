@@ -152,7 +152,6 @@ export default function BlogPostPage() {
                 {post.post_tags.map((pt, i) => pt.tags && (
                   <span key={i} style={{
                     fontFamily: 'Space Mono, monospace', fontSize: '.72rem', color: 'var(--accent-text)',
-                    background: 'var(--blog-accent-surface)', borderRadius: '3px', padding: '2px 8px',
                   }}>
                     {pt.tags.name}
                   </span>

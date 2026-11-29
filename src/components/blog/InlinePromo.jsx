@@ -43,9 +43,6 @@ const styles = {
     fontSize: '.72rem',
     fontWeight: 600,
     color: 'var(--accent-text)',
-    background: 'var(--blog-accent-surface)',
-    padding: '3px 10px',
-    borderRadius: 20,
     marginBottom: 6,
   },
   title: {

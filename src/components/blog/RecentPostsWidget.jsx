@@ -56,7 +56,7 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
   };
 
   return (
-    <div className="blog-recent-posts">
+    <div>
       <h3 style={styles.heading}>Posts Recentes</h3>
 
       {loading ? (

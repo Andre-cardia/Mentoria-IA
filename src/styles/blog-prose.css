@@ -25,16 +25,16 @@
 
 .blog-prose strong,
 .blog-prose mark {
-  color: var(--blog-highlight-ink, var(--accent-text));
-  background-color: var(--blog-highlight-bg, transparent);
+  color: var(--accent-text);
+  background: transparent;
 }
 .blog-prose strong { font-weight: 700; }
 .blog-prose em { font-style: italic; color: var(--muted); }
 .blog-prose :is(strong, mark) em { color: inherit; }
 
-.blog-prose code { font-family: 'Space Mono', monospace; font-size: .88em; background: var(--blog-accent-surface); border: 1px solid var(--line); padding: 2px 6px; border-radius: 3px; color: var(--accent-text); }
+.blog-prose code { font-family: 'Space Mono', monospace; font-size: .88em; color: var(--accent-text); }
 .blog-prose pre { background: var(--panel-2); border: 1px solid var(--line); padding: 16px 20px; border-radius: 6px; overflow-x: auto; margin: 1.2em 0; }
-.blog-prose pre code { background: none; border: none; padding: 0; font-size: .9rem; line-height: 1.6; color: var(--text); }
+.blog-prose pre code { font-size: .9rem; line-height: 1.6; color: var(--text); }
 
 .blog-prose hr { border: none; border-top: 1px solid var(--line); margin: 2em 0; }
 .blog-prose img { max-width: 100%; height: auto; border-radius: 6px; margin: .8em 0; }

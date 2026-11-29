@@ -24,17 +24,12 @@
 :root:not([data-theme="dark"]) .blog-platform {
   --text: #524d47;
   --muted: #696159;
-  --blog-link-bg: var(--blog-accent-surface);
-  --blog-link-padding: .2em;
-  --blog-highlight-ink: #242321;
-  --blog-highlight-bg: var(--accent);
 }
 
 .blog-page,
 .blog-platform {
   --blog-gutter: clamp(16px, 2.5vw, 40px);
   --accent-text: var(--accent);
-  --blog-accent-surface: #302e2a;
   background: var(--bg);
   color: var(--text);
 }
@@ -56,11 +51,6 @@
 .blog-text-link,
 .blog-prose a {
   color: var(--accent-text);
-  background-color: var(--blog-link-bg, transparent);
-  padding-inline: var(--blog-link-padding, 0);
-  border-radius: .15em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
   text-decoration: underline;
   text-underline-offset: .13em;
 }
@@ -130,7 +120,6 @@
 
 a.blog-header-control {
   color: var(--accent-text);
-  background: var(--blog-accent-surface);
 }
 
 .blog-header-control:focus-visible,
@@ -191,15 +180,6 @@ a.blog-header-control {
 
 .blog-sidebar {
   align-self: start;
-}
-
-.blog-recent-posts {
-  --text: #ece8e2;
-  --muted: #c3bdb4;
-  --line: rgba(236, 232, 226, .14);
-  padding: 16px;
-  border-radius: 8px;
-  background: var(--blog-accent-surface);
 }
 
 .blog-card-grid {

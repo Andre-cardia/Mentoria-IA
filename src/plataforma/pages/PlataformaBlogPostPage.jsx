@@ -122,7 +122,6 @@ export default function PlataformaBlogPostPage() {
                 <span key={i} style={{
                   fontFamily: 'Space Grotesk, sans-serif', fontSize: '.75rem', fontWeight: 700,
                   letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent-text)',
-                  background: 'var(--blog-accent-surface)', padding: '2px 6px', borderRadius: '3px',
                 }}>
                   {pt.tags.name}
                 </span>
