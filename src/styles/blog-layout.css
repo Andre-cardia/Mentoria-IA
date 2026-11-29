@@ -1,0 +1,124 @@
+.blog-page,
+:root[data-theme="dark"] .blog-platform {
+  color-scheme: dark;
+  --bg: #242321;
+  --panel: #2b2926;
+  --panel-2: #302e2a;
+  --text: #ece8e2;
+  --muted: #c3bdb4;
+  --line: rgba(236, 232, 226, .14);
+  --line-strong: rgba(236, 232, 226, .28);
+  --accent-text: #ffad77;
+  --accent-soft: rgba(255, 106, 0, .12);
+}
+
+.blog-page,
+.blog-platform {
+  --blog-gutter: clamp(16px, 2.5vw, 40px);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.blog-page {
+  min-height: 100vh;
+}
+
+.blog-platform {
+  padding: clamp(20px, 2.5vw, 36px) var(--blog-gutter) 64px;
+}
+
+.blog-gutter {
+  padding-inline: var(--blog-gutter);
+}
+
+.blog-public-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.blog-public-header > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-block: 16px;
+}
+
+.blog-public-main,
+.blog-platform {
+  container: blog-content / inline-size;
+}
+
+.blog-public-main {
+  padding-bottom: 64px;
+}
+
+.blog-public-intro {
+  padding-block: clamp(40px, 5vw, 64px) 32px;
+}
+
+.blog-public-article {
+  padding-top: clamp(24px, 3vw, 40px);
+}
+
+.blog-public-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: var(--blog-gutter);
+}
+
+.blog-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(24px, 3vw, 48px);
+}
+
+.blog-grid > *,
+.blog-card-grid > * {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.blog-sidebar {
+  align-self: start;
+}
+
+.blog-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: clamp(16px, 2vw, 24px);
+}
+
+.blog-article-cover {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  max-height: 480px;
+  margin-bottom: 32px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: var(--panel-2);
+}
+
+.blog-article-cover img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@container blog-content (min-width: 54rem) {
+  .blog-grid {
+    grid-template-columns: minmax(0, 1fr) clamp(240px, 22%, 340px);
+  }
+
+  .blog-sidebar--sticky {
+    position: sticky;
+    top: 80px;
+  }
+}

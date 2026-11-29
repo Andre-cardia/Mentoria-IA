@@ -65,7 +65,7 @@ const iconButton = {
   cursor: 'pointer',
 };
 
-export default function Layout({ children }) {
+export default function Layout({ children, blog = false }) {
   const { user, isAdmin, profile, signOut } = useAuth();
   const navigate = useNavigate();
   const { getTotalProgress } = useLessonProgress();
@@ -286,7 +286,14 @@ export default function Layout({ children }) {
       </aside>
 
       {/* Conteúdo */}
-      <main className="mentoria-platform-main" style={{ flex: 1, minWidth: 0, padding: '40px', overflowY: 'auto' }}>
+      <main
+        className={blog ? 'mentoria-platform-main blog-platform' : 'mentoria-platform-main'}
+        style={{
+          flex: 1, minWidth: 0,
+          padding: blog ? undefined : '40px',
+          overflowY: blog ? undefined : 'auto',
+        }}
+      >
         {children}
       </main>
     </div>

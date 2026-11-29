@@ -8,6 +8,7 @@ import Layout from '../components/Layout';
 import CommentSection from '../../components/CommentSection';
 import BlogSidebar from '../../components/blog/BlogSidebar';
 import InlinePromo from '../../components/blog/InlinePromo';
+import '../../styles/blog-layout.css';
 import '../../styles/blog-prose.css';
 import { Iframe } from '../components/extensions/Iframe';
 import '../components/RichTextEditor.css';
@@ -72,8 +73,8 @@ export default function PlataformaBlogPostPage() {
 
   if (loading) {
     return (
-      <Layout>
-        <div style={{ padding: '48px 24px', fontFamily: 'Space Grotesk, sans-serif', color: 'var(--muted)' }}>
+      <Layout blog>
+        <div style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--muted)' }}>
           Carregando artigo...
         </div>
       </Layout>
@@ -82,8 +83,8 @@ export default function PlataformaBlogPostPage() {
 
   if (notFound) {
     return (
-      <Layout>
-        <div style={{ padding: '48px 24px' }}>
+      <Layout blog>
+        <div>
           <p style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--muted)', marginBottom: '12px' }}>Artigo não encontrado.</p>
           <Link to="/blog" style={{ color: 'var(--accent-text)', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.9rem', textDecoration: 'none' }}>
             ← Voltar para o Blog
@@ -97,10 +98,10 @@ export default function PlataformaBlogPostPage() {
   const pageUrl = window.location.href;
 
   return (
-    <Layout>
-      <div className="plat-blogpost-layout" style={{ maxWidth: '1600px', margin: '0 auto', padding: '8px 0 80px', display: 'grid', gridTemplateColumns: 'minmax(0, 1fr) 340px', gap: '48px' }}>
+    <Layout blog>
+      <div className="blog-grid">
         {/* Article column */}
-        <div>
+        <article>
           {/* Trilha de navegação */}
           <nav aria-label="Trilha de navegação" style={{ marginBottom: '22px', fontFamily: 'Space Mono, monospace', fontSize: '.68rem', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--muted)' }}>
             <Link to="/inicio" style={{ color: 'var(--muted)', textDecoration: 'none' }}>Início</Link>
@@ -131,7 +132,7 @@ export default function PlataformaBlogPostPage() {
           <h1 style={{
             fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700,
             fontSize: 'clamp(1.7rem, 3.4vw, 2.75rem)', lineHeight: 1.15, letterSpacing: '-.01em',
-            color: 'var(--text)', margin: '0 0 18px', maxWidth: '24ch',
+            color: 'var(--text)', margin: '0 0 18px',
           }}>
             {post.title}
           </h1>
@@ -155,8 +156,8 @@ export default function PlataformaBlogPostPage() {
 
           {/* Capa: ocupa toda a coluna, depois do título */}
           {post.cover_url && (
-            <div style={{ width: '100%', aspectRatio: '16 / 9', overflow: 'hidden', borderRadius: '8px', marginBottom: '32px', background: 'var(--panel-2)' }}>
-              <img src={post.cover_url} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <div className="blog-article-cover">
+              <img src={post.cover_url} alt={post.title} />
             </div>
           )}
 
@@ -164,10 +165,6 @@ export default function PlataformaBlogPostPage() {
           <div
             className="blog-prose"
             dangerouslySetInnerHTML={{ __html: htmlContent }}
-            style={{
-              fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.05rem',
-              lineHeight: 1.8, color: 'var(--text)',
-            }}
           />
 
           {/* Inline promo */}
@@ -184,20 +181,13 @@ export default function PlataformaBlogPostPage() {
 
           {/* Comments */}
           <CommentSection postId={post.id} loginHref="/login" />
-        </div>
+        </article>
 
         {/* Sidebar */}
-        <div style={{ position: 'sticky', top: 80, alignSelf: 'start' }}>
+        <div className="blog-sidebar blog-sidebar--sticky">
           <BlogSidebar excludePostId={post.id} />
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 1100px) {
-          .plat-blogpost-layout { grid-template-columns: 1fr !important; }
-          .plat-blogpost-layout > div:last-child { position: static !important; }
-        }
-      `}</style>
     </Layout>
   );
 }

@@ -120,7 +120,7 @@ export default function CommentSection(props) {
         </h3>
         {!user ? (
           <p style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '.9rem', color: 'var(--muted)', margin: 0 }}>
-            <a href={loginHref} style={{ color: 'var(--accent)' }}>Faça login</a> para comentar.
+            <a href={loginHref} style={{ color: 'var(--accent-text)' }}>Faça login</a> para comentar.
           </p>
         ) : (
           <form onSubmit={handleSubmit}>

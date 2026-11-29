@@ -8,6 +8,7 @@ import { supabase } from '../lib/supabase';
 import CommentSection from '../components/CommentSection';
 import BlogSidebar from '../components/blog/BlogSidebar';
 import InlinePromo from '../components/blog/InlinePromo';
+import '../styles/blog-layout.css';
 import '../styles/blog-prose.css';
 import { Iframe } from '../plataforma/components/extensions/Iframe';
 import '../plataforma/components/RichTextEditor.css';
@@ -93,7 +94,7 @@ export default function BlogPostPage() {
 
   if (loading) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+      <div className="blog-page blog-public-state">
         <span style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--muted)' }}>Carregando artigo...</span>
       </div>
     );
@@ -101,9 +102,9 @@ export default function BlogPostPage() {
 
   if (notFound) {
     return (
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexDirection: 'column', gap: '16px' }}>
+      <div className="blog-page blog-public-state">
         <p style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--muted)', fontSize: '1.1rem' }}>Artigo não encontrado.</p>
-        <a href="/blog" style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--accent)', fontSize: '.9rem' }}>← Voltar para o Blog</a>
+        <a href="/blog" style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--accent-text)', fontSize: '.9rem' }}>← Voltar para o Blog</a>
       </div>
     );
   }
@@ -128,17 +129,10 @@ export default function BlogPostPage() {
         <meta property="og:type" content="article" />
       </Helmet>
 
-      <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>
+      <div className="blog-page">
         {/* Header */}
-        <header style={{
-          position: 'sticky', top: 0, zIndex: 50,
-          borderBottom: '1px solid var(--line)', background: 'rgba(6,6,6,.85)',
-          backdropFilter: 'blur(16px)',
-        }}>
-          <div style={{
-            maxWidth: '1200px', margin: '0 auto', padding: '16px 24px',
-            display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-          }}>
+        <header className="blog-public-header">
+          <div className="blog-gutter">
             <a href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
               <div style={{ width: '12px', height: '12px', background: 'var(--accent)' }} />
               <span style={{ fontFamily: 'Space Grotesk, sans-serif', fontWeight: 600, fontSize: '1.1rem', color: 'var(--text)' }}>
@@ -155,91 +149,83 @@ export default function BlogPostPage() {
           </div>
         </header>
 
-        <div className="blogpost-layout" style={{ maxWidth: '1060px', margin: '0 auto', padding: '40px 24px 80px', display: 'grid', gridTemplateColumns: '1fr 280px', gap: '40px' }}>
-          {/* Article column */}
-          <div>
-            {/* Cover image */}
-            {post.cover_url && (
-              <div style={{ width: '100%', height: '360px', overflow: 'hidden', borderRadius: '8px', marginBottom: '32px' }}>
-                <img src={post.cover_url} alt={post.title} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+        <main className="blog-public-main blog-public-article blog-gutter">
+          <div className="blog-grid">
+            {/* Article column */}
+            <article>
+              {/* Cover image */}
+              {post.cover_url && (
+                <div className="blog-article-cover">
+                  <img src={post.cover_url} alt={post.title} />
+                </div>
+              )}
+
+              {/* Breadcrumb */}
+              <nav style={{ marginBottom: '24px', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.85rem', color: 'var(--muted)' }}>
+                <a href="/blog" style={{ color: 'var(--accent-text)', textDecoration: 'none' }}>Blog</a>
+                <span style={{ margin: '0 8px' }}>›</span>
+                <span>{post.title}</span>
+              </nav>
+
+              {/* Tags */}
+              {post.post_tags?.length > 0 && (
+                <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px' }}>
+                  {post.post_tags.map((pt, i) => pt.tags && (
+                    <span key={i} style={{
+                      fontFamily: 'Space Mono, monospace', fontSize: '.72rem', color: 'var(--accent-text)',
+                      background: 'var(--accent-soft)', borderRadius: '3px', padding: '2px 8px',
+                    }}>
+                      {pt.tags.name}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Title */}
+              <h1 style={{
+                fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700,
+                fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', lineHeight: 1.2,
+                color: 'var(--text)', margin: '0 0 16px',
+              }}>
+                {post.title}
+              </h1>
+
+              {/* Meta */}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 16px', marginBottom: '32px', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.85rem', color: 'var(--muted)' }}>
+                {post.author_name && <span>{post.author_name}</span>}
+                <span>•</span>
+                <span>{fmtDate(post.published_at)}</span>
               </div>
-            )}
 
-            {/* Breadcrumb */}
-            <nav style={{ marginBottom: '24px', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.85rem', color: 'var(--muted)' }}>
-              <a href="/blog" style={{ color: 'var(--accent)', textDecoration: 'none' }}>Blog</a>
-              <span style={{ margin: '0 8px' }}>›</span>
-              <span>{post.title}</span>
-            </nav>
+              {/* Article body */}
+              <div
+                className="blog-prose"
+                dangerouslySetInnerHTML={{ __html: htmlContent }}
+              />
 
-            {/* Tags */}
-            {post.post_tags?.length > 0 && (
-              <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '16px' }}>
-                {post.post_tags.map((pt, i) => pt.tags && (
-                  <span key={i} style={{
-                    fontFamily: 'Space Mono, monospace', fontSize: '.72rem', color: 'var(--accent)',
-                    background: 'var(--accent-soft)', borderRadius: '3px', padding: '2px 8px',
-                  }}>
-                    {pt.tags.name}
-                  </span>
-                ))}
-              </div>
-            )}
+              {/* Inline promo */}
+              <InlinePromo
+                title="Mentoria Zero-to-Hero IA"
+                description="Aprenda a construir com IA de verdade. 2 encontros por semana."
+                cta="Ver planos"
+                href="/#planos"
+                badge="A partir de R$ 497/mês"
+              />
 
-            {/* Title */}
-            <h1 style={{
-              fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700,
-              fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', lineHeight: 1.2,
-              color: 'var(--text)', margin: '0 0 16px',
-            }}>
-              {post.title}
-            </h1>
+              {/* Share buttons */}
+              <ShareButtons title={post.title} url={pageUrl} />
 
-            {/* Meta */}
-            <div style={{ display: 'flex', gap: '16px', marginBottom: '32px', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.85rem', color: 'var(--muted)' }}>
-              {post.author_name && <span>{post.author_name}</span>}
-              <span>•</span>
-              <span>{fmtDate(post.published_at)}</span>
+              {/* Comments */}
+              <CommentSection postId={post.id} />
+            </article>
+
+            {/* Sidebar */}
+            <div className="blog-sidebar blog-sidebar--sticky">
+              <BlogSidebar excludePostId={post.id} />
             </div>
-
-            {/* Article body */}
-            <div
-              className="blog-prose"
-              dangerouslySetInnerHTML={{ __html: htmlContent }}
-              style={{
-                fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.05rem',
-                lineHeight: 1.8, color: 'var(--text)',
-              }}
-            />
-
-            {/* Inline promo */}
-            <InlinePromo
-              title="Mentoria Zero-to-Hero IA"
-              description="Aprenda a construir com IA de verdade. 2 encontros por semana."
-              cta="Ver planos"
-              href="/#planos"
-              badge="A partir de R$ 497/mês"
-            />
-
-            {/* Share buttons */}
-            <ShareButtons title={post.title} url={pageUrl} />
-
-            {/* Comments */}
-            <CommentSection postId={post.id} />
           </div>
 
-          {/* Sidebar */}
-          <div style={{ position: 'sticky', top: 80, alignSelf: 'start' }}>
-            <BlogSidebar excludePostId={post.id} />
-          </div>
-        </div>
-
-        <style>{`
-          @media (max-width: 768px) {
-            .blogpost-layout { grid-template-columns: 1fr !important; }
-            .blogpost-layout > div:last-child { position: static !important; }
-          }
-        `}</style>
+        </main>
       </div>
     </>
   );

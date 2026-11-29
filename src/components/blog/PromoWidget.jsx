@@ -165,7 +165,7 @@ const styles = {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.75rem',
     fontWeight: 600,
-    color: 'var(--accent)',
+    color: 'var(--accent-text)',
     background: 'var(--accent-soft)',
     padding: '3px 10px',
     borderRadius: 20,
