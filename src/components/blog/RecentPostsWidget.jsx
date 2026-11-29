@@ -57,7 +57,7 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
 
   return (
     <div>
-      <h3 style={styles.heading}>Posts Recentes</h3>
+      <h3 className="blog-post-title" style={styles.heading}>Posts Recentes</h3>
 
       {loading ? (
         <div style={styles.skeletonList}>
@@ -72,7 +72,7 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
         <ul style={styles.list}>
           {posts.map((post) => (
             <li key={post.id} style={styles.item}>
-              <a href={`/blog/${post.slug}`} className="blog-text-link" style={styles.link}>
+              <a href={`/blog/${post.slug}`} className="blog-post-title" style={styles.link}>
                 {post.title}
               </a>
               <span style={styles.date}>{formatDate(post.published_at)}</span>
@@ -90,7 +90,6 @@ const styles = {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.9rem',
     fontWeight: 600,
-    color: 'var(--text)',
     marginBottom: 12,
     letterSpacing: '.02em',
   },

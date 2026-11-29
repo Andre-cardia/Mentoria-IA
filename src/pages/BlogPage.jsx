@@ -135,11 +135,11 @@ export default function BlogPage() {
                         ))}
                       </div>
                     )}
-                    <h2 style={{
+                    <h2 className="blog-post-title" style={{
                       fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.05rem', fontWeight: 600,
-                      color: 'var(--text)', margin: '0 0 8px', lineHeight: 1.3,
+                      margin: '0 0 8px', lineHeight: 1.3,
                     }}>
-                      <Link to={`/blog/${post.slug}`} className="blog-text-link">{post.title}</Link>
+                      <Link to={`/blog/${post.slug}`}>{post.title}</Link>
                     </h2>
                     {post.seo_description && (
                       <p style={{

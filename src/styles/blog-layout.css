@@ -5,6 +5,7 @@
   --panel: #2b2926;
   --panel-2: #302e2a;
   --text: #ece8e2;
+  --blog-title: #fff;
   --muted: #c3bdb4;
   --line: rgba(236, 232, 226, .14);
   --line-strong: rgba(236, 232, 226, .28);
@@ -23,6 +24,7 @@
 .blog-page[data-blog-theme="light"],
 :root:not([data-theme="dark"]) .blog-platform {
   --text: #524d47;
+  --blog-title: var(--text);
   --muted: #696159;
 }
 
@@ -52,6 +54,12 @@
 .blog-prose a,
 .blog-prose a u {
   color: var(--accent-text);
+  text-decoration: none;
+}
+
+.blog-post-title,
+.blog-post-title a {
+  color: var(--blog-title);
   text-decoration: none;
 }
 
