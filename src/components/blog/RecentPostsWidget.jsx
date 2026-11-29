@@ -118,7 +118,6 @@ const styles = {
     WebkitLineClamp: 2,
     WebkitBoxOrient: 'vertical',
     overflow: 'hidden',
-    transition: 'color .2s',
   },
   date: {
     fontSize: '.75rem',
