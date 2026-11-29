@@ -129,10 +129,10 @@ export default function PlataformaBlogPostPage() {
             </div>
           )}
 
-          <h1 style={{
+          <h1 className="blog-post-title" style={{
             fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700,
             fontSize: 'clamp(1.7rem, 3.4vw, 2.75rem)', lineHeight: 1.15, letterSpacing: '-.01em',
-            color: 'var(--text)', margin: '0 0 18px',
+            margin: '0 0 18px',
           }}>
             {post.title}
           </h1>

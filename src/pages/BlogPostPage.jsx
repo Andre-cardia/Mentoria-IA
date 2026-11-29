@@ -160,10 +160,10 @@ export default function BlogPostPage() {
             )}
 
             {/* Title */}
-            <h1 style={{
+            <h1 className="blog-post-title" style={{
               fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700,
               fontSize: 'clamp(1.6rem, 4vw, 2.4rem)', lineHeight: 1.2,
-              color: 'var(--text)', margin: '0 0 16px',
+              margin: '0 0 16px',
             }}>
               {post.title}
             </h1>
