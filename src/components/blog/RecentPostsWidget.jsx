@@ -56,7 +56,7 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
   };
 
   return (
-    <div style={styles.container}>
+    <div className="blog-recent-posts">
       <h3 style={styles.heading}>Posts Recentes</h3>
 
       {loading ? (
@@ -86,7 +86,6 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
 
 /** @type {Record<string, import('react').CSSProperties>} */
 const styles = {
-  container: {},
   heading: {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.9rem',
@@ -111,8 +110,9 @@ const styles = {
   link: {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.85rem',
-    color: 'var(--text)',
-    textDecoration: 'none',
+    color: 'var(--accent-text)',
+    textDecoration: 'underline',
+    textUnderlineOffset: '.13em',
     lineHeight: 1.4,
     display: '-webkit-box',
     WebkitLineClamp: 2,

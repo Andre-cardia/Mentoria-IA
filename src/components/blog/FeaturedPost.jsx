@@ -63,7 +63,7 @@ export default function FeaturedPost({ onFeaturedId }) {
             {post.author_name && <span>{post.author_name}</span>}
             <span>{fmtDate(post.published_at)}</span>
           </div>
-          <span style={styles.cta}>Ler artigo →</span>
+          <span className="blog-text-link" style={styles.cta}>Ler artigo →</span>
         </div>
       </a>
 
@@ -131,7 +131,7 @@ const styles = {
     fontSize: '.72rem',
     fontWeight: 600,
     color: 'var(--accent-text)',
-    background: 'var(--accent-soft)',
+    background: 'var(--blog-accent-surface)',
     padding: '3px 10px',
     borderRadius: 20,
     alignSelf: 'flex-start',
@@ -166,7 +166,7 @@ const styles = {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.85rem',
     fontWeight: 600,
-    color: 'var(--accent-text)',
+    alignSelf: 'flex-start',
     marginTop: 4,
   },
 };

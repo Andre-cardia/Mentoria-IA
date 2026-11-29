@@ -8,8 +8,6 @@
   --muted: #c3bdb4;
   --line: rgba(236, 232, 226, .14);
   --line-strong: rgba(236, 232, 226, .28);
-  --accent-text: #ffad77;
-  --accent-soft: rgba(255, 106, 0, .12);
 }
 
 .blog-page[data-blog-theme="light"] {
@@ -19,8 +17,6 @@
   --panel-2: #fff;
   --line: rgba(45, 36, 28, .16);
   --line-strong: rgba(45, 36, 28, .40);
-  --accent-text: #9f3d12;
-  --accent-soft: rgba(159, 61, 18, .10);
   --blog-share-on-bright: #14211f;
 }
 
@@ -28,11 +24,17 @@
 :root:not([data-theme="dark"]) .blog-platform {
   --text: #524d47;
   --muted: #696159;
+  --blog-link-bg: var(--blog-accent-surface);
+  --blog-link-padding: .2em;
+  --blog-highlight-ink: #242321;
+  --blog-highlight-bg: var(--accent);
 }
 
 .blog-page,
 .blog-platform {
   --blog-gutter: clamp(16px, 2.5vw, 40px);
+  --accent-text: var(--accent);
+  --blog-accent-surface: #302e2a;
   background: var(--bg);
   color: var(--text);
 }
@@ -49,6 +51,18 @@
 
 .blog-gutter {
   padding-inline: var(--blog-gutter);
+}
+
+.blog-text-link,
+.blog-prose a {
+  color: var(--accent-text);
+  background-color: var(--blog-link-bg, transparent);
+  padding-inline: var(--blog-link-padding, 0);
+  border-radius: .15em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  text-decoration: underline;
+  text-underline-offset: .13em;
 }
 
 .blog-public-header {
@@ -111,7 +125,12 @@
 }
 
 .blog-header-control:hover {
-  background: var(--accent-soft);
+  background: rgba(255, 106, 0, .12);
+}
+
+a.blog-header-control {
+  color: var(--accent-text);
+  background: var(--blog-accent-surface);
 }
 
 .blog-header-control:focus-visible,
@@ -174,10 +193,29 @@
   align-self: start;
 }
 
+.blog-recent-posts {
+  --text: #ece8e2;
+  --muted: #c3bdb4;
+  --line: rgba(236, 232, 226, .14);
+  padding: 16px;
+  border-radius: 8px;
+  background: var(--blog-accent-surface);
+}
+
 .blog-card-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: clamp(16px, 2vw, 24px);
+}
+
+.blog-card-grid article {
+  position: relative;
+}
+
+.blog-card-grid h2 a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
 }
 
 .blog-article-cover {

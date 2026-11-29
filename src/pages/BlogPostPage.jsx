@@ -103,7 +103,7 @@ export default function BlogPostPage() {
     return (
       <main className="blog-public-state">
         <p style={{ fontSize: '1.1rem' }}>Artigo não encontrado.</p>
-        <a href="/blog" style={{ color: 'var(--accent-text)', fontSize: '.9rem' }}>← Voltar para o Blog</a>
+        <a href="/blog" className="blog-text-link" style={{ fontSize: '.9rem' }}>← Voltar para o Blog</a>
       </main>
     );
   }
@@ -141,7 +141,7 @@ export default function BlogPostPage() {
 
             {/* Breadcrumb */}
             <nav style={{ marginBottom: '24px', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.85rem', color: 'var(--muted)' }}>
-              <a href="/blog" style={{ color: 'var(--accent-text)', textDecoration: 'none' }}>Blog</a>
+              <a href="/blog" className="blog-text-link">Blog</a>
               <span style={{ margin: '0 8px' }}>›</span>
               <span>{post.title}</span>
             </nav>
@@ -152,7 +152,7 @@ export default function BlogPostPage() {
                 {post.post_tags.map((pt, i) => pt.tags && (
                   <span key={i} style={{
                     fontFamily: 'Space Mono, monospace', fontSize: '.72rem', color: 'var(--accent-text)',
-                    background: 'var(--accent-soft)', borderRadius: '3px', padding: '2px 8px',
+                    background: 'var(--blog-accent-surface)', borderRadius: '3px', padding: '2px 8px',
                   }}>
                     {pt.tags.name}
                   </span>

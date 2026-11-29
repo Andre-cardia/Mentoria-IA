@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import BlogSidebar from '../components/blog/BlogSidebar';
 import FeaturedPost from '../components/blog/FeaturedPost';
@@ -10,7 +10,6 @@ function fmtDate(d) {
 }
 
 export default function BlogPage() {
-  const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTag, setActiveTag] = useState('');
@@ -104,7 +103,6 @@ export default function BlogPage() {
               {filtered.map((post) => (
                 <article
                   key={post.id}
-                  onClick={() => navigate(`/blog/${post.slug}`)}
                   style={{
                     background: 'var(--panel-2)', border: '1px solid var(--line)',
                     borderRadius: '8px', overflow: 'hidden', cursor: 'pointer',
@@ -131,7 +129,7 @@ export default function BlogPage() {
                         {post.post_tags.map((pt, i) => pt.tags && (
                           <span key={i} style={{
                             fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--accent-text)',
-                            background: 'var(--accent-soft)', borderRadius: '3px', padding: '2px 6px',
+                            background: 'var(--blog-accent-surface)', borderRadius: '3px', padding: '2px 6px',
                           }}>
                             {pt.tags.name}
                           </span>
@@ -142,7 +140,7 @@ export default function BlogPage() {
                       fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.05rem', fontWeight: 600,
                       color: 'var(--text)', margin: '0 0 8px', lineHeight: 1.3,
                     }}>
-                      {post.title}
+                      <Link to={`/blog/${post.slug}`} className="blog-text-link">{post.title}</Link>
                     </h2>
                     {post.seo_description && (
                       <p style={{

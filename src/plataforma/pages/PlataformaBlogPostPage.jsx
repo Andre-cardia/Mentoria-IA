@@ -86,7 +86,7 @@ export default function PlataformaBlogPostPage() {
       <Layout blog>
         <div>
           <p style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--muted)', marginBottom: '12px' }}>Artigo não encontrado.</p>
-          <Link to="/blog" style={{ color: 'var(--accent-text)', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.9rem', textDecoration: 'none' }}>
+          <Link to="/blog" className="blog-text-link" style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '.9rem' }}>
             ← Voltar para o Blog
           </Link>
         </div>
@@ -104,9 +104,9 @@ export default function PlataformaBlogPostPage() {
         <article>
           {/* Trilha de navegação */}
           <nav aria-label="Trilha de navegação" style={{ marginBottom: '22px', fontFamily: 'Space Mono, monospace', fontSize: '.68rem', letterSpacing: '.14em', textTransform: 'uppercase', color: 'var(--muted)' }}>
-            <Link to="/inicio" style={{ color: 'var(--muted)', textDecoration: 'none' }}>Início</Link>
+            <Link to="/inicio" className="blog-text-link">Início</Link>
             <span style={{ margin: '0 8px' }}>›</span>
-            <Link to="/blog" style={{ color: 'var(--muted)', textDecoration: 'none' }}>Blog</Link>
+            <Link to="/blog" className="blog-text-link">Blog</Link>
             {post.post_tags?.[0]?.tags && (
               <>
                 <span style={{ margin: '0 8px' }}>›</span>
@@ -122,6 +122,7 @@ export default function PlataformaBlogPostPage() {
                 <span key={i} style={{
                   fontFamily: 'Space Grotesk, sans-serif', fontSize: '.75rem', fontWeight: 700,
                   letterSpacing: '.1em', textTransform: 'uppercase', color: 'var(--accent-text)',
+                  background: 'var(--blog-accent-surface)', padding: '2px 6px', borderRadius: '3px',
                 }}>
                   {pt.tags.name}
                 </span>

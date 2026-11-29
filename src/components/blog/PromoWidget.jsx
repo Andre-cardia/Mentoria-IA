@@ -166,7 +166,7 @@ const styles = {
     fontSize: '.75rem',
     fontWeight: 600,
     color: 'var(--accent-text)',
-    background: 'var(--accent-soft)',
+    background: 'var(--blog-accent-surface)',
     padding: '3px 10px',
     borderRadius: 20,
     marginBottom: 10,
