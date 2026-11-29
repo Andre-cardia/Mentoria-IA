@@ -49,10 +49,10 @@
 }
 
 .blog-text-link,
-.blog-prose a {
+.blog-prose a,
+.blog-prose a u {
   color: var(--accent-text);
-  text-decoration: underline;
-  text-underline-offset: .13em;
+  text-decoration: none;
 }
 
 .blog-public-header {

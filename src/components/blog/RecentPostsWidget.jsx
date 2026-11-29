@@ -72,7 +72,7 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
         <ul style={styles.list}>
           {posts.map((post) => (
             <li key={post.id} style={styles.item}>
-              <a href={`/blog/${post.slug}`} style={styles.link}>
+              <a href={`/blog/${post.slug}`} className="blog-text-link" style={styles.link}>
                 {post.title}
               </a>
               <span style={styles.date}>{formatDate(post.published_at)}</span>
@@ -110,9 +110,6 @@ const styles = {
   link: {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.85rem',
-    color: 'var(--accent-text)',
-    textDecoration: 'underline',
-    textUnderlineOffset: '.13em',
     lineHeight: 1.4,
     display: '-webkit-box',
     WebkitLineClamp: 2,
