@@ -17,13 +17,17 @@
   --bg: #f7f4ed;
   --panel: #fffdf9;
   --panel-2: #fff;
-  --text: #242321;
-  --muted: #5c554c;
   --line: rgba(45, 36, 28, .16);
   --line-strong: rgba(45, 36, 28, .40);
   --accent-text: #9f3d12;
   --accent-soft: rgba(159, 61, 18, .10);
   --blog-share-on-bright: #14211f;
+}
+
+.blog-page[data-blog-theme="light"],
+:root:not([data-theme="dark"]) .blog-platform {
+  --text: #524d47;
+  --muted: #696159;
 }
 
 .blog-page,
