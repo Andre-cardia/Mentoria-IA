@@ -1,0 +1,33 @@
+- id: "15-1"
+  title: Base de dados, acesso e isolamento das Formações
+  description: >-
+    Cria `courses`, `modules.course_id`, RLS, a função única de acesso, o bucket de capas e fecha `is_correct` para não admins;
+    filtra módulos de formação de todas as leituras da mentoria, Corrida Estelar e patentes (CAP-10, Constraints, brownfield.md).
+  spec_checkpoint: true
+  done_checkpoint: true
+- id: "15-2"
+  title: Gestão das Formações (cursos, módulos, aulas e simulado do módulo)
+  description: >-
+    Tela `/admin/formacoes` com CRUD, capa e publicação de cursos e o editor da árvore módulos → aulas com simulado do módulo,
+    editável a qualquer momento (CAP-7, CAP-8, CAP-9, screens.md).
+- id: "15-3"
+  title: Experiência do aluno nas Formações
+  description: >-
+    Catálogo `/formacoes`, página do curso com progresso e Começar/Continuar, conteúdo em acordeão e simulados de módulo e de curso
+    com nota 7 e duas tentativas corrigidos no servidor (CAP-1 a CAP-5, screens.md).
+- id: "15-4"
+  title: Pontos das Formações no ranking
+  description: >-
+    Aulas concluídas e simulados aprovados de formação somam pontos no ranking com a regra da mentoria, uma vez por item,
+    sem entrar em galáxias nem patentes (CAP-12, CAP-10).
+- id: "15-5"
+  title: Certificado de conclusão em PDF
+  description: >-
+    Botão "Baixar certificado" na página do curso, liberado com todas as aulas e atividades feitas, gerando PDF com nome do aluno,
+    curso, data e "Neural Hub Academy" (CAP-6).
+  spec_checkpoint: true
+- id: "15-6"
+  title: Relatório de progresso por curso na gestão
+  description: >-
+    Por curso, alunos com % de aulas, notas e tentativas dos simulados, certificado obtido e a ação de liberar novas tentativas
+    (CAP-11, screens.md).
