@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import { Helmet } from 'react-helmet-async';
 import { generateHTML } from '@tiptap/html';
 import StarterKit from '@tiptap/starter-kit';
@@ -7,6 +7,7 @@ import Image from '@tiptap/extension-image';
 import { supabase } from '../lib/supabase';
 import CommentSection from '../components/CommentSection';
 import BlogSidebar from '../components/blog/BlogSidebar';
+import RecentPostsWidget from '../components/blog/RecentPostsWidget';
 import InlinePromo from '../components/blog/InlinePromo';
 import '../styles/blog-prose.css';
 import { Iframe } from '../plataforma/components/extensions/Iframe';
@@ -129,6 +130,7 @@ export default function BlogPostPage() {
       </Helmet>
 
       <main className="blog-public-main blog-public-article blog-gutter">
+        <Link reloadDocument to="/blog" className="blog-text-link blog-back-link"><span aria-hidden="true">←</span> Voltar ao blog</Link>
         <div className="blog-grid">
           {/* Article column */}
           <article>
@@ -202,6 +204,7 @@ export default function BlogPostPage() {
             <BlogSidebar excludePostId={post.id} />
           </div>
         </div>
+        <RecentPostsWidget key={post.id} excludePostId={post.id} cards />
       </main>
     </>
   );

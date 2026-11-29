@@ -7,6 +7,7 @@ import { supabase } from '../../lib/supabase';
 import Layout from '../components/Layout';
 import CommentSection from '../../components/CommentSection';
 import BlogSidebar from '../../components/blog/BlogSidebar';
+import RecentPostsWidget from '../../components/blog/RecentPostsWidget';
 import InlinePromo from '../../components/blog/InlinePromo';
 import '../../styles/blog-layout.css';
 import '../../styles/blog-prose.css';
@@ -99,6 +100,7 @@ export default function PlataformaBlogPostPage() {
 
   return (
     <Layout blog>
+      <Link reloadDocument to="/blog" className="blog-text-link blog-back-link"><span aria-hidden="true">←</span> Voltar ao blog</Link>
       <div className="blog-grid">
         {/* Article column */}
         <article>
@@ -188,6 +190,7 @@ export default function PlataformaBlogPostPage() {
           <BlogSidebar excludePostId={post.id} />
         </div>
       </div>
+      <RecentPostsWidget key={post.id} excludePostId={post.id} cards includeMemberPosts />
     </Layout>
   );
 }

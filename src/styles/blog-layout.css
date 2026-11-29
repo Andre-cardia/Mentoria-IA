@@ -233,3 +233,52 @@ a.blog-header-control {
     top: 80px;
   }
 }
+
+.blog-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  min-height: 44px;
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.blog-latest {
+  margin-top: clamp(32px, 5vw, 64px);
+  padding-top: 24px;
+  border-top: 1px solid var(--line);
+}
+
+.blog-latest ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.blog-latest a { display: block; }
+
+@container blog-content (min-width: 32rem) {
+  .blog-latest ul { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@container blog-content (min-width: 48rem) {
+  .blog-latest ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+.blog-latest img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.blog-latest h3 {
+  margin: 12px 0 0;
+  font-size: 1.15rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
