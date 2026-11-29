@@ -203,7 +203,7 @@ export default function AdminModulosPage() {
   // ── Módulos ──────────────────────────────────────────────────────────────
 
   async function loadModules() {
-    const { data } = await supabase.from('modules').select('*').order('order');
+    const { data } = await supabase.from('modules').select('*').is('course_id', null).order('order');
     setModules(data ?? []);
     setLoading(false);
   }

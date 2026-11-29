@@ -19,15 +19,17 @@ export default function AdminProgressoPage() {
           .select(`
             completed_at,
             user_id,
-            lessons (
+            lessons!inner (
               id,
               title,
               module_id,
-              modules ( title )
+              modules!inner ( title )
             )
           `)
+          // Só progresso da mentoria: aulas de formação ficam de fora.
+          .is('lessons.modules.course_id', null)
           .order('completed_at', { ascending: false }),
-        supabase.from('modules').select('id, title').order('order', { ascending: true }),
+        supabase.from('modules').select('id, title').is('course_id', null).order('order', { ascending: true }),
         supabase.from('profiles').select('user_id, full_name'),
       ]);
 

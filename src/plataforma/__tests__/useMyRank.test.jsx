@@ -29,7 +29,10 @@ const TRACKS = [
 
 function setup(race, { raceError = null } = {}) {
   mocks.from.mockImplementation((table) => ({
-    select: () => Promise.resolve({ data: table === 'tracks' ? TRACKS : [], error: null }),
+    select: () => {
+      const result = Promise.resolve({ data: table === 'tracks' ? TRACKS : [], error: null });
+      return Object.assign(result, { is: () => result });
+    },
   }));
   mocks.rpc.mockResolvedValue({ data: raceError ? null : race, error: raceError });
 }

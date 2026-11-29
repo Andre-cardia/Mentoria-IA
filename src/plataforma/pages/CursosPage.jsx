@@ -146,7 +146,7 @@ export default function CursosPage() {
   useEffect(() => {
     async function load() {
       const [modulesRes, tracksRes] = await Promise.all([
-        supabase.from('modules').select('*, lessons(id)').order('order', { ascending: true }),
+        supabase.from('modules').select('*, lessons(id)').is('course_id', null).order('order', { ascending: true }),
         supabase.from('tracks').select('id, title, description, level, order').order('order', { ascending: true }),
       ]);
       if (modulesRes.error) setError('Erro ao carregar cursos.');

@@ -101,15 +101,32 @@ export default function QuizBuilder({ lessonId }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState('');
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
-    supabase
-      .from('quiz_questions')
-      .select('id, question, order, quiz_options(id, label, is_correct, order)')
-      .eq('lesson_id', lessonId)
-      .order('order')
-      .then(({ data }) => {
-        if (data && data.length > 0) {
+    let active = true;
+    const LOAD_ERROR = 'Não foi possível carregar o quiz. Recarregue antes de editar.';
+
+    // Reinicia o estado ao trocar de aula e carrega o gabarito (is_correct),
+    // que só é legível por admin, via RPC.
+    Promise.resolve()
+      .then(() => {
+        if (!active) return null;
+        setLoading(true);
+        setLoadFailed(false);
+        setError('');
+        setQuestions([newQuestion()]);
+        return supabase.rpc('admin_get_quiz', { p_lesson_id: lessonId });
+      })
+      .then((res) => {
+        if (!active || !res) return;
+        const { data, error: rpcError } = res;
+        if (rpcError || !Array.isArray(data)) {
+          setLoadFailed(true);
+          setError(LOAD_ERROR);
+          return;
+        }
+        if (data.length > 0) {
           setQuestions(data.map((q) => ({
             _id: q.id,
             dbId: q.id,
@@ -119,8 +136,17 @@ export default function QuizBuilder({ lessonId }) {
               .map((o) => ({ _id: o.id, dbId: o.id, label: o.label, is_correct: o.is_correct })),
           })));
         }
-        setLoading(false);
+      })
+      .catch(() => {
+        if (!active) return;
+        setLoadFailed(true);
+        setError(LOAD_ERROR);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
       });
+
+    return () => { active = false; };
   }, [lessonId]);
 
   function addQuestion() {
@@ -179,7 +205,10 @@ export default function QuizBuilder({ lessonId }) {
   }
 
   async function saveQuiz() {
+    // Sem a carga do quiz atual, salvar apagaria as questões existentes.
+    if (loadFailed) return;
     setError('');
+    setSaved(false);
     for (const q of questions) {
       if (!q.question.trim()) { setError('Preencha o texto de todas as questões.'); return; }
       for (const o of q.options) {
@@ -189,21 +218,24 @@ export default function QuizBuilder({ lessonId }) {
     }
 
     setSaving(true);
+    const SAVE_ERROR = 'Erro ao salvar o quiz. Confira as questões e tente de novo.';
 
-    // Delete all existing (cascade to options)
-    await supabase.from('quiz_questions').delete().eq('lesson_id', lessonId);
+    try {
+      // Delete all existing (cascade to options)
+      const { error: deleteError } = await supabase.from('quiz_questions').delete().eq('lesson_id', lessonId);
+      if (deleteError) throw deleteError;
 
-    // Re-insert
-    for (let qi = 0; qi < questions.length; qi++) {
-      const q = questions[qi];
-      const { data: qData } = await supabase
-        .from('quiz_questions')
-        .insert({ lesson_id: lessonId, question: q.question.trim(), order: qi })
-        .select('id')
-        .single();
+      // Re-insert
+      for (let qi = 0; qi < questions.length; qi++) {
+        const q = questions[qi];
+        const { data: qData, error: questionError } = await supabase
+          .from('quiz_questions')
+          .insert({ lesson_id: lessonId, question: q.question.trim(), order: qi })
+          .select('id')
+          .single();
+        if (questionError || !qData) throw questionError ?? new Error('Questão não criada');
 
-      if (qData) {
-        await supabase.from('quiz_options').insert(
+        const { error: optionsError } = await supabase.from('quiz_options').insert(
           q.options.map((o, oi) => ({
             question_id: qData.id,
             label: o.label.trim(),
@@ -211,7 +243,13 @@ export default function QuizBuilder({ lessonId }) {
             order: oi,
           }))
         );
+        if (optionsError) throw optionsError;
       }
+    } catch (err) {
+      console.error('Erro ao salvar quiz:', err);
+      setError(SAVE_ERROR);
+      setSaving(false);
+      return;
     }
 
     setSaving(false);
@@ -221,6 +259,10 @@ export default function QuizBuilder({ lessonId }) {
 
   if (loading) {
     return <p style={{ color: 'var(--muted)', fontFamily: 'Space Mono, monospace', fontSize: '.8rem' }}>Carregando quiz...</p>;
+  }
+
+  if (loadFailed) {
+    return <p role="alert" style={{ color: 'var(--danger)', fontFamily: 'Space Mono, monospace', fontSize: '.75rem' }}>{error}</p>;
   }
 
   return (

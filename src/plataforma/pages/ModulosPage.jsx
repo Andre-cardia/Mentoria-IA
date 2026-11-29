@@ -17,6 +17,7 @@ export default function ModulosPage() {
       const { data, error } = await supabase
         .from('modules')
         .select('id, title, description, order, lessons(id, title, video_url, duration, order)')
+        .is('course_id', null)
         .order('order', { ascending: true })
         .order('order', { referencedTable: 'lessons', ascending: true });
 

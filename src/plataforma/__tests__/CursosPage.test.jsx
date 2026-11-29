@@ -9,6 +9,7 @@ function createQuery(table) {
   const result = () => mocks.responses[table] ?? { data: [], error: null };
   const query = {
     select: vi.fn(() => query),
+    is: vi.fn(() => query),
     order: vi.fn(() => query),
     then: (resolve, reject) => Promise.resolve(result()).then(resolve, reject),
   };
@@ -79,6 +80,17 @@ describe('CursosPage', () => {
     expect(screen.getByText('RAG')).toBeInTheDocument();
     expect(screen.getByText('Curso recém-criado')).toBeInTheDocument();
     expect(screen.queryByText('Outros cursos')).not.toBeInTheDocument();
+  });
+
+  it('busca só os módulos da mentoria (sem course_id)', async () => {
+    mocks.responses = { modules: { data: MODULES, error: null }, tracks: { data: TRACKS, error: null } };
+    renderPage();
+    await screen.findByRole('heading', { level: 1, name: 'Trilhas' });
+
+    const modulesCall = mocks.from.mock.calls.findIndex(([table]) => table === 'modules');
+    expect(modulesCall).toBeGreaterThanOrEqual(0);
+    const modulesQuery = mocks.from.mock.results[modulesCall].value;
+    expect(modulesQuery.is).toHaveBeenCalledWith('course_id', null);
   });
 
   it('mostra erro quando os cursos não carregam', async () => {
