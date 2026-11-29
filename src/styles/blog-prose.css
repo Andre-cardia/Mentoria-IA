@@ -4,10 +4,6 @@
   color: var(--text);
 }
 
-.blog-prose > :is(p, ul, ol, blockquote, h1, h2, h3, h4, h5, h6) {
-  max-inline-size: 64ch;
-}
-
 .blog-prose p { margin: 1em 0; }
 
 .blog-prose ul,
