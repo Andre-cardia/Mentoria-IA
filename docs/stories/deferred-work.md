@@ -10,3 +10,6 @@
 - source_spec: `_bmad-output/specs/spec-formacoes/stories/15-1-base-de-dados-acesso-e-isolamento.md`
   summary: LessonPage abre aula de formação publicada pela rota da mentoria (/cursos/:moduleId/aulas/:lessonId); alinhar ao criar a rota de aula das Formações na 15-3.
   evidence: LessonPage lê o módulo por id sem filtro de course_id; CursoPage já devolve não encontrado.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-1-base-de-dados-acesso-e-isolamento.md`
+  summary: Trazer para o repositório as 5 migrações aplicadas em produção em 24/11 (20261124121406, 121856, 122000, 135552, 140049: pagamentos, leads/assessments e surveys do Nível IA).
+  evidence: `supabase migration list --linked` mostra as 5 só no remoto; enquanto faltarem, `supabase db push` recusa e é preciso aplicar migrações novas com `db query -f` + `migration repair`.

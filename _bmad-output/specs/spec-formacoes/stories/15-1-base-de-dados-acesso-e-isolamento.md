@@ -135,3 +135,11 @@ context:
 
 - Materiais e página de curso da mentoria.
   [`MateriaisPage.test.jsx:1`](../../../../src/plataforma/__tests__/MateriaisPage.test.jsx#L1)
+
+## Aplicação em produção (2026-11-29)
+
+- Ensaio na produção: migração rodada duas vezes dentro de `begin … rollback`, sem erro; nada persistiu.
+- Aplicada com `supabase db query --linked -f` em transação e registrada com `supabase migration repair --status applied 20261129000041`.
+- Como aluno simulado (`role authenticated`, `app_metadata.role = aluno`): `select is_correct from quiz_options` → 42501; `select id, question_id, label, "order"` → permitido; `admin_get_quiz` → 42501; 29 módulos da mentoria visíveis, 0 cursos.
+- `get_star_race` da produção era idêntico ao da migração 37 antes da troca.
+- Produção ainda não tem questões de quiz (0 linhas em `quiz_questions`/`quiz_options`).
