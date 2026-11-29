@@ -65,7 +65,7 @@ Existem 17 arquivos de teste: 11 em `src/`, 3 em `server/` e 3 em `api/`. Todos 
 - `server/` e `api/` usam ESM com extensoes `.js` nas importacoes relativas.
 - Os testes importam APIs do Vitest explicitamente; `vite.config.js` tambem declara `globals: true`.
 - Scripts operacionais novos em `scripts/**/*.js`, inclusive o preflight e os verificadores de escopo/canario, sao codigo Node de primeira parte e entram em lint e typecheck.
-- Artefatos gerados, de framework ou locais incluem `node_modules/`, `dist/`, `build/`, `.vite/`, `.vercel/`, coverage, `_bmad/`, `_bmad-output/`, `.agents/` e `.claude/`.
+- Artefatos gerados, de framework ou locais incluem `node_modules/`, `dist/`, `build/`, `.vite/`, `.vercel/`, coverage, `_bmad/`, `_bmad-output/`, `.agents/`, `.aiox-core/` e `.claude/`.
 
 ## 3. Decisoes de tooling e compatibilidade
 
@@ -159,6 +159,7 @@ export default defineConfig([
     '_bmad/**',
     '_bmad-output/**',
     '.agents/**',
+    '.aiox-core/**',
     '.claude/**',
   ]),
   {
@@ -351,6 +352,7 @@ O comando canonico da prova e `npm run verify:quality-canaries`, mapeado para `n
 | `node_modules/` | exclui | exclui | dependencias de terceiros |
 | `dist/`, `build/`, `coverage/`, `.vite/`, `.vercel/` | exclui | exclui | artefatos gerados/cache |
 | `_bmad/`, `_bmad-output/`, `.agents/`, `.claude/` | exclui | exclui | framework, skills e estado local fora do produto |
+| `.aiox-core/` | exclui | exclui | distribuição do pacote `@aiox-fullstack/core`, com lint próprio |
 | HTML, CSS, imagens, Markdown | fora do parser | fora do compilador | nao sao JavaScript/JSX |
 
 Nenhum arquivo em `src/`, `server/`, `api/`, `scripts/`, raiz JSX, `vite.config.js` ou `eslint.config.js` pode ser excluido apenas porque gera diagnosticos. Imports transitivos nao substituem inclusao explicita na matriz.
