@@ -95,7 +95,14 @@ function QuestionCard({ q, qi, total, onUpdate, onRemove, onMove, onAddOption, o
   );
 }
 
-export default function QuizBuilder({ lessonId }) {
+/**
+ * @param {{
+ *   lessonId: string,
+ *   maxQuestions?: number,
+ *   onSaved?: (questionCount: number) => void,
+ * }} props
+ */
+export default function QuizBuilder({ lessonId, maxQuestions, onSaved }) {
   const [questions, setQuestions] = useState([newQuestion()]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -149,8 +156,10 @@ export default function QuizBuilder({ lessonId }) {
     return () => { active = false; };
   }, [lessonId]);
 
+  const atLimit = maxQuestions != null && questions.length >= maxQuestions;
+
   function addQuestion() {
-    setQuestions((p) => [...p, newQuestion()]);
+    setQuestions((p) => (maxQuestions != null && p.length >= maxQuestions ? p : [...p, newQuestion()]));
   }
 
   function removeQuestion(qId) {
@@ -209,6 +218,10 @@ export default function QuizBuilder({ lessonId }) {
     if (loadFailed) return;
     setError('');
     setSaved(false);
+    if (maxQuestions != null && questions.length > maxQuestions) {
+      setError(`O limite é de ${maxQuestions} questões. Remova as excedentes.`);
+      return;
+    }
     for (const q of questions) {
       if (!q.question.trim()) { setError('Preencha o texto de todas as questões.'); return; }
       for (const o of q.options) {
@@ -254,6 +267,7 @@ export default function QuizBuilder({ lessonId }) {
 
     setSaving(false);
     setSaved(true);
+    onSaved?.(questions.length);
     setTimeout(() => setSaved(false), 3000);
   }
 
@@ -269,6 +283,7 @@ export default function QuizBuilder({ lessonId }) {
     <div style={{ marginTop: '8px', padding: '16px', background: 'var(--panel)', border: '1px solid var(--line)', borderRadius: '6px' }}>
       <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '.65rem', textTransform: 'uppercase', letterSpacing: '.1em', color: 'var(--accent-text)', marginBottom: '14px' }}>
         Quiz Builder — {questions.length} {questions.length === 1 ? 'questão' : 'questões'}
+        {maxQuestions != null && ` de até ${maxQuestions}`}
       </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -286,15 +301,23 @@ export default function QuizBuilder({ lessonId }) {
       <button
         type="button"
         onClick={addQuestion}
+        disabled={atLimit}
         style={{
           marginTop: '10px', padding: '8px 18px', background: 'transparent',
           border: '1px dashed var(--line-strong)', borderRadius: '4px',
           color: 'var(--muted)', fontFamily: 'Space Grotesk, sans-serif',
-          fontSize: '.875rem', cursor: 'pointer', width: '100%',
+          fontSize: '.875rem', cursor: atLimit ? 'not-allowed' : 'pointer', width: '100%',
+          opacity: atLimit ? .5 : 1,
         }}
       >
         + Adicionar Questão
       </button>
+
+      {atLimit && (
+        <p style={{ color: 'var(--muted)', fontFamily: 'Space Mono, monospace', fontSize: '.7rem', margin: '8px 0 0' }}>
+          Limite de {maxQuestions} questões atingido.
+        </p>
+      )}
 
       {error && (
         <p style={{ color: 'var(--danger)', fontFamily: 'Space Mono, monospace', fontSize: '.75rem', margin: '10px 0 0' }}>{error}</p>

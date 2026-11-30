@@ -19,6 +19,8 @@ export const AdminAlunosPage     = lazy(() => import('./plataforma/pages/admin/A
 export const AdminUsuariosPage   = lazy(() => import('./plataforma/pages/admin/AdminUsuariosPage'));
 export const AdminLeadsPage      = lazy(() => import('./plataforma/pages/admin/AdminLeadsPage'));
 export const AdminModulosPage    = lazy(() => import('./plataforma/pages/admin/AdminModulosPage'));
+export const AdminFormacoesPage  = lazy(() => import('./plataforma/pages/admin/AdminFormacoesPage'));
+export const AdminFormacaoEditorPage = lazy(() => import('./plataforma/pages/admin/AdminFormacaoEditorPage'));
 export const AdminAulasPage      = lazy(() => import('./plataforma/pages/admin/AdminAulasPage'));
 export const AdminMateriaisPage  = lazy(() => import('./plataforma/pages/admin/AdminMateriaisPage'));
 export const AdminAvisosPage     = lazy(() => import('./plataforma/pages/admin/AdminAvisosPage'));
@@ -60,6 +62,8 @@ createRoot(document.getElementById('root')).render(
             <Route path="/admin/usuarios"         element={<AdminRoute><AdminUsuariosPage /></AdminRoute>} />
             <Route path="/admin/leads"            element={<CrmRoute><Navigate to="/crm/leads" replace /></CrmRoute>} />
             <Route path="/admin/modulos"          element={<AdminRoute><AdminModulosPage /></AdminRoute>} />
+            <Route path="/admin/formacoes"        element={<AdminRoute><AdminFormacoesPage /></AdminRoute>} />
+            <Route path="/admin/formacoes/:courseId" element={<AdminRoute><AdminFormacaoEditorPage /></AdminRoute>} />
             <Route path="/admin/aulas"            element={<AdminRoute><AdminAulasPage /></AdminRoute>} />
             <Route path="/admin/materiais"        element={<AdminRoute><AdminMateriaisPage /></AdminRoute>} />
             <Route path="/admin/avisos"           element={<AdminRoute><AdminAvisosPage /></AdminRoute>} />
