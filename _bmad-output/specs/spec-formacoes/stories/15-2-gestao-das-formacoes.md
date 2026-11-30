@@ -140,3 +140,8 @@ Simulado fixo no fim: a aula quiz do módulo de formação fica fora da lista or
 
 - Menu e rotas da gestão.
   [`gestao-main.jsx:65`](../../../../src/gestao-main.jsx#L65)
+
+## Aplicação em produção (2026-11-30)
+
+- Migração 42 aplicada com `supabase db query --linked -f` em transação e registrada com `supabase migration repair --status applied 20261129000042`; os 5 triggers presentes.
+- Roteiro de checagens rodado na produção em transação desfeita (sentinela): NHF01 em curso, módulo e aula com progresso; NHF02 no segundo simulado; NHF03 na 11ª pergunta; mentoria sem restrições; curso sem progresso removido em cascata. Resultado: `ENSAIO OK`, nada persistido (0 cursos, 29 módulos).
