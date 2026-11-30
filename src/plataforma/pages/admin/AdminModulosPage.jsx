@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import LessonRichEditor from '../../components/LessonRichEditor';
+import QuizBuilder from '../../components/QuizBuilder';
 import {
   DndContext,
   closestCenter,
@@ -603,7 +604,7 @@ export default function AdminModulosPage() {
                                             />
                                           )}
                                           {lessonEditForm.lesson_type === 'quiz' && (
-                                            <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Quiz Builder disponível na Story 3.2.</p>
+                                            <QuizBuilder lessonId={editingLessonId} />
                                           )}
                                           <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (segundos)" type="number" value={lessonEditForm.duration} onChange={(e) => setLessonEditForm((p) => ({ ...p, duration: e.target.value }))} />
                                           <div style={{ display: 'flex', gap: '8px' }}>
@@ -639,7 +640,7 @@ export default function AdminModulosPage() {
                                 />
                               )}
                               {lessonForm.lesson_type === 'quiz' && (
-                                <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Quiz Builder disponível na Story 3.2.</p>
+                                <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Adicione a aula e depois clique em Editar para montar as perguntas do quiz.</p>
                               )}
                               <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (segundos)" type="number" value={lessonForm.duration} onChange={(e) => setLessonForm((p) => ({ ...p, duration: e.target.value }))} />
                               <div style={{ display: 'flex', gap: '8px' }}>
