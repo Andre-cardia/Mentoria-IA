@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import LessonRichEditor from '../../components/LessonRichEditor';
+import QuizBuilder from '../../components/QuizBuilder';
 import {
   DndContext,
   closestCenter,
@@ -203,7 +204,7 @@ export default function AdminModulosPage() {
   // ── Módulos ──────────────────────────────────────────────────────────────
 
   async function loadModules() {
-    const { data } = await supabase.from('modules').select('*').order('order');
+    const { data } = await supabase.from('modules').select('*').is('course_id', null).order('order');
     setModules(data ?? []);
     setLoading(false);
   }
@@ -330,7 +331,7 @@ export default function AdminModulosPage() {
     setSaving(true);
     try {
       const currentLessons = lessons[moduleId] ?? [];
-      const { error } = await supabase.from('lessons').insert({
+      const { data: created, error } = await supabase.from('lessons').insert({
         module_id: moduleId,
         title: lessonForm.title,
         lesson_type: lessonForm.lesson_type,
@@ -338,12 +339,14 @@ export default function AdminModulosPage() {
         content: ['text', 'activity'].includes(lessonForm.lesson_type) ? (lessonForm.content || null) : null,
         duration: lessonForm.duration ? Number(lessonForm.duration) : null,
         order: currentLessons.length,
-      });
+      }).select('*').single();
       if (error) throw error;
       toast.success('Aula adicionada');
       setLessonForm(EMPTY_LESSON);
       setShowLessonForm(null);
       await loadLessons(moduleId);
+      // Quiz só pode receber perguntas depois de gravado: abre a edição com o editor.
+      if (created?.lesson_type === 'quiz') startEditLesson(created);
     } catch {
       toast.error('Erro ao adicionar aula');
     } finally {
@@ -603,7 +606,7 @@ export default function AdminModulosPage() {
                                             />
                                           )}
                                           {lessonEditForm.lesson_type === 'quiz' && (
-                                            <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Quiz Builder disponível na Story 3.2.</p>
+                                            <QuizBuilder lessonId={editingLessonId} />
                                           )}
                                           <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (segundos)" type="number" value={lessonEditForm.duration} onChange={(e) => setLessonEditForm((p) => ({ ...p, duration: e.target.value }))} />
                                           <div style={{ display: 'flex', gap: '8px' }}>
@@ -639,7 +642,7 @@ export default function AdminModulosPage() {
                                 />
                               )}
                               {lessonForm.lesson_type === 'quiz' && (
-                                <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Quiz Builder disponível na Story 3.2.</p>
+                                <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Ao adicionar a aula, o editor de perguntas do quiz abre em seguida.</p>
                               )}
                               <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (segundos)" type="number" value={lessonForm.duration} onChange={(e) => setLessonForm((p) => ({ ...p, duration: e.target.value }))} />
                               <div style={{ display: 'flex', gap: '8px' }}>

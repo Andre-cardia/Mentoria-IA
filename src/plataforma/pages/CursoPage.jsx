@@ -29,6 +29,7 @@ export default function CursoPage() {
         .from('modules')
         .select('id, title, subtitle, description, lessons(id, title, video_url, duration, lesson_type, order)')
         .eq('id', moduleId)
+        .is('course_id', null)
         .order('order', { referencedTable: 'lessons', ascending: true })
         .single();
       if (error || !data) setNotFound(true);

@@ -15,6 +15,7 @@ function createQuery(table) {
     select: vi.fn(() => query),
     eq: vi.fn(() => query),
     lte: vi.fn(() => query),
+    is: vi.fn(() => query),
     order: vi.fn(() => query),
     limit: vi.fn(() => query),
     single: vi.fn(() => Promise.resolve(result())),
@@ -120,6 +121,23 @@ describe('DashboardPage — Últimos Lançamentos', () => {
       'href',
       '/cursos/module-1/aulas/lesson-1',
     );
+  });
+
+  it('isola as formações: módulos e últimas aulas só da mentoria', async () => {
+    mocks.responses.lessons = { data: [lesson(1)], error: null };
+
+    renderDashboard();
+
+    await waitFor(() => {
+      expect(screen.getByText('Aula recente 1')).toBeInTheDocument();
+    });
+
+    const modulesQuery = mocks.queries.get('modules')[0];
+    expect(modulesQuery.is).toHaveBeenCalledWith('course_id', null);
+
+    const lessonsQuery = mocks.queries.get('lessons')[0];
+    expect(lessonsQuery.select).toHaveBeenCalledWith(expect.stringContaining('modules!inner('));
+    expect(lessonsQuery.is).toHaveBeenCalledWith('modules.course_id', null);
   });
 
   it('renderiza somente as aulas disponíveis quando a consulta retorna menos de 12', async () => {

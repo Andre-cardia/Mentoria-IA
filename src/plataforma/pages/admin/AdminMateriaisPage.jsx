@@ -20,7 +20,7 @@ export default function AdminMateriaisPage() {
 
   useEffect(() => {
     loadMaterials();
-    supabase.from('modules').select('id, title').order('order', { ascending: true })
+    supabase.from('modules').select('id, title').is('course_id', null).order('order', { ascending: true })
       .then(({ data }) => setModules(data ?? []));
   }, []);
 

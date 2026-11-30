@@ -20,7 +20,7 @@ export default function AdminAulasPage() {
   const [showForm, setShowForm] = useState(false);
 
   useEffect(() => {
-    supabase.from('modules').select('id, title').order('order').then(({ data }) => setModules(data ?? []));
+    supabase.from('modules').select('id, title').is('course_id', null).order('order').then(({ data }) => setModules(data ?? []));
   }, []);
 
   useEffect(() => {

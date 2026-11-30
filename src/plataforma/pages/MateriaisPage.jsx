@@ -12,7 +12,7 @@ export default function MateriaisPage() {
   useEffect(() => {
     supabase
       .from('materials')
-      .select('id, title, description, file_size, created_at, module_id, modules(id, title, order)')
+      .select('id, title, description, file_size, created_at, module_id, modules(id, title, order, course_id)')
       .order('created_at', { ascending: false })
       .then(({ data }) => {
         const materials = data ?? [];
@@ -22,7 +22,9 @@ export default function MateriaisPage() {
         for (const m of materials) {
           if (!m.module_id) { extra.push(m); continue; }
           const key = m.module_id;
-          const module = /** @type {{ id: unknown, title: string, order: number }} */ (/** @type {unknown} */ (m.modules));
+          const module = /** @type {{ id: unknown, title: string, order: number, course_id: unknown } | null} */ (/** @type {unknown} */ (m.modules));
+          // Materiais da mentoria só: módulo de formação (ou não legível) fica de fora.
+          if (!module || module.course_id != null) continue;
           if (!grouped[key]) grouped[key] = { title: module.title, order: module.order, items: [] };
           grouped[key].items.push(m);
         }

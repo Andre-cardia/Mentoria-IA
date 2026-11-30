@@ -197,9 +197,10 @@ export default function DashboardPage() {
       const [profileRes, progressRes, modulesRes, latestRes, rankingRes, blogRes, missionRes, tracksRes] = await Promise.all([
         supabase.from('profiles').select('full_name').eq('user_id', user.id).single(),
         supabase.from('lesson_progress').select('completed_at').eq('user_id', user.id),
-        supabase.from('modules').select('id, title, order, lessons(id, title, lesson_type, order, module_id)').order('order'),
+        supabase.from('modules').select('id, title, order, lessons(id, title, lesson_type, order, module_id)').is('course_id', null).order('order'),
         supabase.from('lessons')
-          .select('id, title, lesson_type, video_url, module_id, modules(title)')
+          .select('id, title, lesson_type, video_url, module_id, modules!inner(title)')
+          .is('modules.course_id', null)
           .order('created_at', { ascending: false })
           .limit(12),
         supabase.rpc('get_gamification_ranking', { p_period: 'week', p_limit: 5 }),

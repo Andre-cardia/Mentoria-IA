@@ -78,6 +78,7 @@ export default function Layout({ children, blog = false }) {
     supabase
       .from('modules')
       .select('id, lessons(id)')
+      .is('course_id', null)
       .then(({ data }) => setModules(data ?? []));
   }, [user]);
 
