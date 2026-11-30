@@ -331,7 +331,7 @@ export default function AdminModulosPage() {
     setSaving(true);
     try {
       const currentLessons = lessons[moduleId] ?? [];
-      const { error } = await supabase.from('lessons').insert({
+      const { data: created, error } = await supabase.from('lessons').insert({
         module_id: moduleId,
         title: lessonForm.title,
         lesson_type: lessonForm.lesson_type,
@@ -339,12 +339,14 @@ export default function AdminModulosPage() {
         content: ['text', 'activity'].includes(lessonForm.lesson_type) ? (lessonForm.content || null) : null,
         duration: lessonForm.duration ? Number(lessonForm.duration) : null,
         order: currentLessons.length,
-      });
+      }).select('*').single();
       if (error) throw error;
       toast.success('Aula adicionada');
       setLessonForm(EMPTY_LESSON);
       setShowLessonForm(null);
       await loadLessons(moduleId);
+      // Quiz só pode receber perguntas depois de gravado: abre a edição com o editor.
+      if (created?.lesson_type === 'quiz') startEditLesson(created);
     } catch {
       toast.error('Erro ao adicionar aula');
     } finally {
@@ -640,7 +642,7 @@ export default function AdminModulosPage() {
                                 />
                               )}
                               {lessonForm.lesson_type === 'quiz' && (
-                                <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Adicione a aula e depois clique em Editar para montar as perguntas do quiz.</p>
+                                <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Ao adicionar a aula, o editor de perguntas do quiz abre em seguida.</p>
                               )}
                               <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (segundos)" type="number" value={lessonForm.duration} onChange={(e) => setLessonForm((p) => ({ ...p, duration: e.target.value }))} />
                               <div style={{ display: 'flex', gap: '8px' }}>
