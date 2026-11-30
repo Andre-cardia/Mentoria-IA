@@ -13,3 +13,9 @@
 - source_spec: `_bmad-output/specs/spec-formacoes/stories/15-1-base-de-dados-acesso-e-isolamento.md`
   summary: Trazer para o repositório as 5 migrações aplicadas em produção em 24/11 (20261124121406, 121856, 122000, 135552, 140049: pagamentos, leads/assessments e surveys do Nível IA).
   evidence: `supabase migration list --linked` mostra as 5 só no remoto; enquanto faltarem, `supabase db push` recusa e é preciso aplicar migrações novas com `db query -f` + `migration repair`.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-2-gestao-das-formacoes.md`
+  summary: Na tela do aluno (15-3), esconder simulado de módulo sem perguntas e avaliar checagem de prontidão ao publicar curso (sem módulos, sem capa, simulado vazio).
+  evidence: O botão "Simulado do módulo" cria a aula quiz antes de existir pergunta; publicar não valida conteúdo.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-2-gestao-das-formacoes.md`
+  summary: Ordenação por arrastar (cursos, módulos, aulas) só funciona com mouse e grava em várias chamadas separadas; adicionar KeyboardSensor e um RPC de reordenação atômica, também em Cursos & Aulas da mentoria.
+  evidence: Só PointerSensor configurado; persistOrder faz N updates paralelos sem transação (padrão herdado de AdminModulosPage).

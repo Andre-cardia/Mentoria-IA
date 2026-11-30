@@ -8,6 +8,7 @@ const ADMIN_NAV = [
   { to: '/admin/alunos',     label: 'Alunos' },
   { to: '/admin/usuarios',   label: 'Usuários' },
   { to: '/admin/modulos',    label: 'Cursos & Aulas' },
+  { to: '/admin/formacoes',  label: 'Formações' },
   { to: '/admin/materiais',  label: 'Materiais' },
   { to: '/admin/avisos',     label: 'Avisos' },
   { to: '/admin/progresso',  label: 'Progresso' },

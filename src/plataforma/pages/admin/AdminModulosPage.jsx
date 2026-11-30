@@ -12,156 +12,26 @@ import {
 import {
   SortableContext,
   verticalListSortingStrategy,
-  useSortable,
   arrayMove,
 } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
 import { supabase } from '../../../lib/supabase';
 import AdminLayout from '../../components/AdminLayout';
 import ConfirmModal from '../../components/ConfirmModal';
 import { TRACK_LEVEL_LABEL } from '../../lib/tracks';
 import RichTextEditor from '../../components/RichTextEditor';
-
-// ─── Estilos base ────────────────────────────────────────────────────────────
-
-/** @type {import('react').CSSProperties} */
-const inputSx = {
-  width: '100%', background: 'var(--panel-2)',
-  border: '1px solid var(--line-strong)', borderRadius: '4px',
-  padding: '10px 14px', color: 'var(--text)',
-  fontFamily: 'Space Grotesk, sans-serif', fontSize: '.9rem', outline: 'none',
-  boxSizing: 'border-box',
-};
-
-const btnPrimary = {
-  padding: '9px 20px', background: 'var(--accent)', color: '#000',
-  border: 'none', borderRadius: '4px',
-  fontFamily: 'Space Grotesk, sans-serif', fontWeight: 700, fontSize: '.875rem', cursor: 'pointer',
-};
-
-const btnOutline = {
-  padding: '8px 16px', background: 'transparent',
-  border: '1px solid var(--line-strong)', borderRadius: '4px', color: 'var(--muted)',
-  fontFamily: 'Space Grotesk, sans-serif', fontSize: '.85rem', cursor: 'pointer',
-};
-
-const btnDanger = {
-  padding: '6px 12px', background: 'transparent',
-  border: '1px solid rgba(248,113,113,.3)', borderRadius: '4px', color: 'var(--danger)',
-  fontFamily: 'Space Mono, monospace', fontSize: '.7rem', cursor: 'pointer',
-};
+import {
+  inputSx,
+  btnPrimary,
+  btnOutline,
+  btnDanger,
+  LESSON_TYPES,
+  persistModuleOrder,
+  persistLessonOrder,
+} from './adminSharedStyles';
+import { SortableModuleItem, SortableLessonItem } from './adminShared';
 
 const EMPTY_MOD = { title: '', subtitle: '', description: '', track_id: '' };
 const EMPTY_LESSON = { title: '', lesson_type: 'video', video_url: '', content: '', duration: '' };
-
-const LESSON_TYPES = [
-  { value: 'video',    label: 'Vídeo' },
-  { value: 'text',     label: 'Texto / Leitura' },
-  { value: 'activity', label: 'Atividade' },
-  { value: 'quiz',     label: 'Quiz' },
-];
-
-// ─── Utilitários DnD ────────────────────────────────────────────────────────
-
-async function persistModuleOrder(modules) {
-  const updates = modules.map((m, i) =>
-    supabase.from('modules').update({ order: i }).eq('id', m.id)
-  );
-  const results = await Promise.all(updates);
-  const failed = results.find((r) => r.error);
-  if (failed) throw failed.error;
-}
-
-async function persistLessonOrder(lessons) {
-  const updates = lessons.map((l, i) =>
-    supabase.from('lessons').update({ order: i }).eq('id', l.id)
-  );
-  const results = await Promise.all(updates);
-  const failed = results.find((r) => r.error);
-  if (failed) throw failed.error;
-}
-
-// ─── Componente: Handle de drag ──────────────────────────────────────────────
-
-function DragHandle({ listeners, attributes, isDragging }) {
-  return (
-    <span
-      {...listeners}
-      {...attributes}
-      title="Arrastar para reordenar"
-      style={{
-        cursor: isDragging ? 'grabbing' : 'grab',
-        color: 'var(--muted)',
-        fontSize: '1rem',
-        lineHeight: 1,
-        padding: '0 6px',
-        userSelect: 'none',
-        touchAction: 'none',
-        flexShrink: 0,
-      }}
-    >
-      ⠿
-    </span>
-  );
-}
-
-// ─── Componente: Item sortável de módulo ─────────────────────────────────────
-
-function SortableModuleItem({ mod, children }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: mod.id });
-
-  /** @type {import('react').CSSProperties} */
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.45 : 1,
-    background: 'var(--panel)',
-    border: isDragging ? '1px solid var(--accent)' : '1px solid var(--line)',
-    borderRadius: '6px',
-    overflow: 'hidden',
-    position: 'relative',
-  };
-
-  return (
-    <div ref={setNodeRef} style={style}>
-      {children({ dragHandle: <DragHandle listeners={listeners} attributes={attributes} isDragging={isDragging} /> })}
-    </div>
-  );
-}
-
-// ─── Componente: Item sortável de aula ──────────────────────────────────────
-
-function SortableLessonItem({ lesson, children }) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id: lesson.id });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-    opacity: isDragging ? 0.45 : 1,
-    borderBottom: '1px solid var(--line)',
-    background: isDragging ? 'var(--panel-2)' : 'transparent',
-  };
-
-  return (
-    <div ref={setNodeRef} style={style}>
-      {children({ dragHandle: <DragHandle listeners={listeners} attributes={attributes} isDragging={isDragging} /> })}
-    </div>
-  );
-}
 
 // ─── Componente Principal ────────────────────────────────────────────────────
 
