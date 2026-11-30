@@ -374,6 +374,25 @@ describe('AdminFormacaoEditorPage', () => {
 
     await user.click(await screen.findByRole('button', { name: 'Publicar' }));
     await waitFor(() => expect(screen.getByText('Publicado')).toBeInTheDocument());
-    expect(calls('courses', 'update')[0].payload).toEqual({ status: 'published' });
+    expect(calls('courses', 'update')[0].payload).toEqual(expect.objectContaining({ status: 'published', title: COURSE.title }));
+    expect(screen.getByText('Publicado: os alunos já veem este curso.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Salvar alterações' })).toBeInTheDocument();
+  });
+
+  it('em rascunho, oferece "Salvar rascunho" e explica quem vê', async () => {
+    renderEditor();
+    expect(await screen.findByRole('button', { name: 'Salvar rascunho' })).toBeInTheDocument();
+    expect(screen.getByText('Rascunho: só a gestão vê. Módulos e aulas são salvos ao adicionar.')).toBeInTheDocument();
+  });
+
+  it('publicar grava título e descrição ainda não salvos', async () => {
+    const user = userEvent.setup();
+    renderEditor();
+    const title = await screen.findByLabelText('Título');
+    await user.clear(title);
+    await user.type(title, 'Fundamentos da IA (novo)');
+    await user.click(screen.getByRole('button', { name: 'Publicar' }));
+    await waitFor(() => expect(calls('courses', 'update').length).toBeGreaterThan(0));
+    expect(calls('courses', 'update')[0].payload).toEqual(expect.objectContaining({ status: 'published', title: 'Fundamentos da IA (novo)' }));
   });
 });

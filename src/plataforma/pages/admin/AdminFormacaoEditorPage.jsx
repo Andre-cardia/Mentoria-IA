@@ -223,17 +223,24 @@ export default function AdminFormacaoEditorPage() {
     setSavingCourse(false);
     if (affectedNothing(res)) { toast.error('Erro ao salvar os dados da formação'); return; }
     setCourse(res.data[0]);
-    toast.success('Dados da formação salvos');
+    toast.success(res.data[0].status === 'published' ? 'Alterações salvas' : 'Rascunho salvo');
   }
 
   async function toggleStatus() {
     const status = course.status === 'published' ? 'draft' : 'published';
-    const res = await supabase.from('courses').update({ status }).eq('id', courseId).select('id');
+    const title = courseForm.title.trim();
+    if (!title) { toast.error('Informe o título antes de publicar'); return; }
+    // Publicar também grava título e descrição ainda não salvos.
+    const res = await supabase.from('courses').update({
+      status,
+      title,
+      description: courseForm.description.trim() || null,
+    }).eq('id', courseId).select('id');
     if (affectedNothing(res)) {
       toast.error(status === 'published' ? 'Erro ao publicar' : 'Erro ao despublicar');
       return;
     }
-    setCourse((p) => ({ ...p, status }));
+    setCourse((p) => ({ ...p, status, title, description: courseForm.description.trim() || null }));
     toast.success(status === 'published' ? 'Formação publicada' : 'Formação despublicada');
   }
 
@@ -604,9 +611,16 @@ export default function AdminFormacaoEditorPage() {
               <StatusBadge status={course.status} />
             </div>
           </div>
-          <button type="button" style={published ? btnOutline : btnPrimary} onClick={toggleStatus}>
-            {published ? 'Despublicar' : 'Publicar'}
-          </button>
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-end', gap: '6px' }}>
+            <button type="button" style={published ? btnOutline : btnPrimary} onClick={toggleStatus}>
+              {published ? 'Despublicar' : 'Publicar'}
+            </button>
+            <span style={{ fontFamily: 'Space Mono, monospace', fontSize: '.68rem', color: 'var(--muted)', maxWidth: '280px', textAlign: 'right' }}>
+              {published
+                ? 'Publicado: os alunos já veem este curso.'
+                : 'Rascunho: só a gestão vê. Módulos e aulas são salvos ao adicionar.'}
+            </span>
+          </div>
         </div>
 
         {/* Dados e capa */}
@@ -636,7 +650,7 @@ export default function AdminFormacaoEditorPage() {
             </div>
             <div>
               <button type="submit" style={btnPrimary} disabled={savingCourse || !courseForm.title.trim()}>
-                {savingCourse ? 'Salvando...' : 'Salvar dados'}
+                {savingCourse ? 'Salvando...' : (published ? 'Salvar alterações' : 'Salvar rascunho')}
               </button>
             </div>
           </form>
