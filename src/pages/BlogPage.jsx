@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { supabase } from '../lib/supabase';
 import BlogSidebar from '../components/blog/BlogSidebar';
 import FeaturedPost from '../components/blog/FeaturedPost';
@@ -10,7 +10,6 @@ function fmtDate(d) {
 }
 
 export default function BlogPage() {
-  const navigate = useNavigate();
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [activeTag, setActiveTag] = useState('');
@@ -43,38 +42,9 @@ export default function BlogPage() {
   const filtered = activeTag ? basePosts.filter((p) => p.post_tags?.some((pt) => pt.tags?.slug === activeTag)) : basePosts;
 
   return (
-    <div style={{ minHeight: '100vh', background: 'var(--bg)', color: 'var(--text)' }}>
-      {/* Header */}
-      <header style={{
-        position: 'sticky', top: 0, zIndex: 50,
-        borderBottom: '1px solid var(--line)', background: 'rgba(6,6,6,.85)',
-        backdropFilter: 'blur(16px)',
-      }}>
-        <div style={{
-          maxWidth: '1200px', margin: '0 auto', padding: '16px 24px',
-          display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-        }}>
-          <a href="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '12px' }}>
-            <div style={{ width: '12px', height: '12px', background: 'var(--accent)' }} />
-            <span style={{ fontFamily: 'Space Grotesk, sans-serif', fontWeight: 600, fontSize: '1.1rem', color: 'var(--text)' }}>
-              ZERO-TO-HERO IA
-            </span>
-          </a>
-          <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-            <span style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '.9rem', color: 'var(--accent)', fontWeight: 600 }}>Blog</span>
-            <a href="/plataforma/login" style={{
-              fontFamily: 'Space Grotesk, sans-serif', fontSize: '.85rem', color: 'var(--muted)',
-              textDecoration: 'none', padding: '8px 16px',
-              border: '1px solid var(--line)', borderRadius: '4px',
-            }}>
-              Entrar
-            </a>
-          </div>
-        </div>
-      </header>
-
+    <main className="blog-public-main blog-gutter">
       {/* Hero */}
-      <section style={{ padding: '64px 24px 40px', maxWidth: '1200px', margin: '0 auto' }}>
+      <section className="blog-public-intro">
         <h1 style={{
           fontFamily: 'Space Grotesk, sans-serif', fontSize: 'clamp(2rem, 5vw, 3.5rem)',
           fontWeight: 700, margin: '0 0 12px', color: 'var(--text)', lineHeight: 1.1,
@@ -85,13 +55,11 @@ export default function BlogPage() {
       </section>
 
       {/* Featured post hero */}
-      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px' }}>
-        <FeaturedPost onFeaturedId={setFeaturedId} />
-      </div>
+      <FeaturedPost onFeaturedId={setFeaturedId} />
 
       {/* Tag filters */}
       {allTags.length > 0 && (
-        <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px 32px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+        <div style={{ marginBottom: '32px', display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           <button
             onClick={() => setActiveTag('')}
             style={{
@@ -123,7 +91,7 @@ export default function BlogPage() {
       )}
 
       {/* 2-column layout: posts + sidebar */}
-      <div className="blog-layout" style={{ maxWidth: '1200px', margin: '0 auto', padding: '0 24px 80px', display: 'grid', gridTemplateColumns: '1fr 300px', gap: '32px' }}>
+      <div className="blog-grid">
         {/* Posts grid */}
         <div>
           {loading ? (
@@ -131,15 +99,10 @@ export default function BlogPage() {
           ) : filtered.length === 0 ? (
             <p style={{ fontFamily: 'Space Grotesk, sans-serif', color: 'var(--muted)' }}>Nenhum artigo publicado ainda.</p>
           ) : (
-            <div style={{
-              display: 'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))',
-              gap: '24px',
-            }}>
+            <div className="blog-card-grid">
               {filtered.map((post) => (
                 <article
                   key={post.id}
-                  onClick={() => navigate(`/blog/${post.slug}`)}
                   style={{
                     background: 'var(--panel-2)', border: '1px solid var(--line)',
                     borderRadius: '8px', overflow: 'hidden', cursor: 'pointer',
@@ -165,19 +128,18 @@ export default function BlogPage() {
                       <div style={{ display: 'flex', gap: '4px', flexWrap: 'wrap', marginBottom: '8px' }}>
                         {post.post_tags.map((pt, i) => pt.tags && (
                           <span key={i} style={{
-                            fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--accent)',
-                            background: 'var(--accent-soft)', borderRadius: '3px', padding: '2px 6px',
+                            fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--accent-text)',
                           }}>
                             {pt.tags.name}
                           </span>
                         ))}
                       </div>
                     )}
-                    <h2 style={{
+                    <h2 className="blog-post-title" style={{
                       fontFamily: 'Space Grotesk, sans-serif', fontSize: '1.05rem', fontWeight: 600,
-                      color: 'var(--text)', margin: '0 0 8px', lineHeight: 1.3,
+                      margin: '0 0 8px', lineHeight: 1.3,
                     }}>
-                      {post.title}
+                      <Link to={`/blog/${post.slug}`}>{post.title}</Link>
                     </h2>
                     {post.seo_description && (
                       <p style={{
@@ -188,7 +150,7 @@ export default function BlogPage() {
                         {post.seo_description}
                       </p>
                     )}
-                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '4px 8px' }}>
                       <span style={{ fontFamily: 'Space Grotesk, sans-serif', fontSize: '.8rem', color: 'var(--muted)' }}>
                         {post.author_name}
                       </span>
@@ -204,16 +166,10 @@ export default function BlogPage() {
         </div>
 
         {/* Sidebar */}
-        <div style={{ alignSelf: 'start' }}>
+        <div className="blog-sidebar">
           <BlogSidebar />
         </div>
       </div>
-
-      <style>{`
-        @media (max-width: 768px) {
-          .blog-layout { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
-    </div>
+    </main>
   );
 }

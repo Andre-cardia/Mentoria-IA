@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import { HelmetProvider } from 'react-helmet-async'
 import LandingPageMentoriaIA from '../landing_page_mentoria_ia_react.jsx'
+import PublicBlogLayout from './components/blog/PublicBlogLayout.jsx'
 
 export const BlogPage     = lazy(() => import('./pages/BlogPage.jsx'))
 export const BlogPostPage = lazy(() => import('./pages/BlogPostPage.jsx'))
@@ -24,8 +25,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
       <BrowserRouter>
         <Suspense fallback={<Fallback />}>
           <Routes>
-            <Route path="/blog"       element={<BlogPage />} />
-            <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/blog" element={<PublicBlogLayout />}>
+              <Route index element={<BlogPage />} />
+              <Route path=":slug" element={<BlogPostPage />} />
+            </Route>
             <Route path="/solicitar-proposta" element={<ProposalPage />} />
             <Route path="/auditoria"  element={<AuditoriaPage />} />
             <Route path="/auditoria/*" element={<AuditoriaPage />} />

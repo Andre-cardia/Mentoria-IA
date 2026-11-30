@@ -1,7 +1,10 @@
 import { useState, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 
-export default function RecentPostsWidget({ excludePostId = null } = {}) {
+const defaultCover = '/identidade-neuralhub/compartilhamento.jpg';
+
+export default function RecentPostsWidget({ excludePostId = null, cards = false, includeMemberPosts = false } = {}) {
   const [posts, setPosts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -13,23 +16,22 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
       try {
         let query = supabase
           .from('posts')
-          .select('id, title, slug, published_at')
+          .select('id, title, slug, published_at, cover_url')
           .eq('status', 'published')
-          .eq('visibility', 'public')
-          .lte('published_at', new Date().toISOString())
-          .order('published_at', { ascending: false })
-          .limit(excludePostId ? 6 : 5);
+          .lte('published_at', new Date().toISOString());
+        if (!includeMemberPosts) query = query.eq('visibility', 'public');
+        if (excludePostId) query = query.neq('id', excludePostId);
 
-        const { data, error: fetchError } = await query;
+        const { data, error: fetchError } = await query
+          .order('published_at', { ascending: false })
+          .order('id', { ascending: false })
+          .limit(cards ? 3 : 5);
 
         if (cancelled) return;
         if (fetchError) throw fetchError;
 
-        const filtered = excludePostId
-          ? data.filter((p) => p.id !== excludePostId).slice(0, 5)
-          : data;
-
-        setPosts(filtered);
+        setPosts(data ?? []);
+        setError(false);
       } catch {
         if (!cancelled) setError(true);
       } finally {
@@ -39,9 +41,36 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
 
     fetchRecentPosts();
     return () => { cancelled = true; };
-  }, [excludePostId]);
+  }, [excludePostId, cards, includeMemberPosts]);
 
   if (error || (!loading && posts.length === 0)) return null;
+
+  if (cards) {
+    if (loading) return null;
+    return (
+      <section className="blog-latest" aria-labelledby="latest-articles-title">
+        <h2 id="latest-articles-title" className="blog-post-title">Últimos artigos</h2>
+        <ul>
+          {posts.map(post => (
+            <li key={post.id}>
+              <Link reloadDocument to={`/blog/${post.slug}`} className="blog-post-title">
+                <img
+                  src={post.cover_url || defaultCover}
+                  alt=""
+                  loading="lazy"
+                  onError={event => {
+                    const image = event.currentTarget;
+                    if (image.getAttribute('src') !== defaultCover) image.src = defaultCover;
+                  }}
+                />
+                <h3>{post.title}</h3>
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+    );
+  }
 
   const formatDate = (dateStr) => {
     try {
@@ -56,8 +85,8 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
   };
 
   return (
-    <div style={styles.container}>
-      <h3 style={styles.heading}>Posts Recentes</h3>
+    <div>
+      <h3 className="blog-post-title" style={styles.heading}>Posts Recentes</h3>
 
       {loading ? (
         <div style={styles.skeletonList}>
@@ -72,7 +101,7 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
         <ul style={styles.list}>
           {posts.map((post) => (
             <li key={post.id} style={styles.item}>
-              <a href={`/blog/${post.slug}`} style={styles.link}>
+              <a href={`/blog/${post.slug}`} className="blog-post-title" style={styles.link}>
                 {post.title}
               </a>
               <span style={styles.date}>{formatDate(post.published_at)}</span>
@@ -86,12 +115,10 @@ export default function RecentPostsWidget({ excludePostId = null } = {}) {
 
 /** @type {Record<string, import('react').CSSProperties>} */
 const styles = {
-  container: {},
   heading: {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.9rem',
     fontWeight: 600,
-    color: 'var(--text)',
     marginBottom: 12,
     letterSpacing: '.02em',
   },
@@ -111,14 +138,11 @@ const styles = {
   link: {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.85rem',
-    color: 'var(--text)',
-    textDecoration: 'none',
     lineHeight: 1.4,
     display: '-webkit-box',
     WebkitLineClamp: 2,
     WebkitBoxOrient: 'vertical',
     overflow: 'hidden',
-    transition: 'color .2s',
   },
   date: {
     fontSize: '.75rem',

@@ -19,6 +19,7 @@ export default defineConfig([
     '_bmad/**',
     '_bmad-output/**',
     '.agents/**',
+    '.aiox-core/**',
     '.claude/**',
     'public/bmadguide/output/**',
   ]),

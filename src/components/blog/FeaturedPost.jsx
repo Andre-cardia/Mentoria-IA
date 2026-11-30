@@ -55,7 +55,7 @@ export default function FeaturedPost({ onFeaturedId }) {
         </div>
         <div style={styles.content}>
           <span style={styles.badge}>Destaque</span>
-          <h2 style={styles.title}>{post.title}</h2>
+          <h2 className="blog-post-title" style={styles.title}>{post.title}</h2>
           {post.seo_description && (
             <p style={styles.excerpt}>{post.seo_description}</p>
           )}
@@ -63,7 +63,7 @@ export default function FeaturedPost({ onFeaturedId }) {
             {post.author_name && <span>{post.author_name}</span>}
             <span>{fmtDate(post.published_at)}</span>
           </div>
-          <span style={styles.cta}>Ler artigo →</span>
+          <span className="blog-text-link" style={styles.cta}>Ler artigo →</span>
         </div>
       </a>
 
@@ -91,16 +91,17 @@ const styles = {
     display: 'flex',
     textDecoration: 'none',
     color: 'inherit',
-    minHeight: 280,
+    minHeight: 'clamp(280px, 24vw, 400px)',
   },
   imageWrap: {
     position: 'relative',
     width: '60%',
-    minHeight: 280,
     overflow: 'hidden',
     flexShrink: 0,
   },
   image: {
+    position: 'absolute',
+    inset: 0,
     width: '100%',
     height: '100%',
     objectFit: 'cover',
@@ -129,10 +130,7 @@ const styles = {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.72rem',
     fontWeight: 600,
-    color: 'var(--accent)',
-    background: 'var(--accent-soft)',
-    padding: '3px 10px',
-    borderRadius: 20,
+    color: 'var(--accent-text)',
     alignSelf: 'flex-start',
   },
   title: {
@@ -140,7 +138,6 @@ const styles = {
     fontSize: 'clamp(1.4rem, 3vw, 2rem)',
     fontWeight: 700,
     lineHeight: 1.2,
-    color: 'var(--text)',
     margin: 0,
   },
   excerpt: {
@@ -165,7 +162,7 @@ const styles = {
     fontFamily: "'Space Grotesk', sans-serif",
     fontSize: '.85rem',
     fontWeight: 600,
-    color: 'var(--accent)',
+    alignSelf: 'flex-start',
     marginTop: 4,
   },
 };
