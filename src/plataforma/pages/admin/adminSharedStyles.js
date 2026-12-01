@@ -1,5 +1,6 @@
 // Estilos, tipos de aula e persistência de ordem compartilhados pelas
 // telas de conteúdo da gestão (Cursos & Aulas e Formações).
+import { formatCourseDuration } from '../../lib/courses';
 import { supabase } from '../../../lib/supabase';
 
 // ─── Estilos base ────────────────────────────────────────────────────────────
@@ -38,10 +39,9 @@ export const LESSON_TYPES = [
   { value: 'quiz',     label: 'Quiz' },
 ];
 
-/** @param {number | null | undefined} seconds */
-export function formatDuration(seconds) {
-  if (seconds == null) return '';
-  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
+/** Duração em minutos (unidade de `lessons.duration`) → "12 min", "1h 05min". */
+export function formatDuration(minutes) {
+  return formatCourseDuration(minutes) ?? '';
 }
 
 // ─── Utilitários DnD ────────────────────────────────────────────────────────

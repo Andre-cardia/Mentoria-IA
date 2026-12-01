@@ -27,6 +27,7 @@ import {
   LESSON_TYPES,
   persistModuleOrder,
   persistLessonOrder,
+  formatDuration,
 } from './adminSharedStyles';
 import { SortableModuleItem, SortableLessonItem } from './adminShared';
 
@@ -448,7 +449,7 @@ export default function AdminModulosPage() {
                                           <span style={{ flex: 1, fontSize: '.9rem', color: 'var(--text)' }}>{lesson.title}</span>
                                           {lesson.duration != null && (
                                             <span style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)' }}>
-                                              {Math.floor(lesson.duration / 60)}:{String(lesson.duration % 60).padStart(2, '0')}
+                                              {formatDuration(lesson.duration)}
                                             </span>
                                           )}
                                           <div style={{ display: 'flex', gap: '6px' }}>
@@ -478,7 +479,7 @@ export default function AdminModulosPage() {
                                           {lessonEditForm.lesson_type === 'quiz' && (
                                             <QuizBuilder lessonId={editingLessonId} />
                                           )}
-                                          <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (segundos)" type="number" value={lessonEditForm.duration} onChange={(e) => setLessonEditForm((p) => ({ ...p, duration: e.target.value }))} />
+                                          <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (minutos)" aria-label="Duração (minutos)" type="number" value={lessonEditForm.duration} onChange={(e) => setLessonEditForm((p) => ({ ...p, duration: e.target.value }))} />
                                           <div style={{ display: 'flex', gap: '8px' }}>
                                             <button style={btnPrimary} onClick={() => updateLesson(mod.id)} disabled={saving || !lessonEditForm.title}>{saving ? 'Salvando...' : 'Salvar'}</button>
                                             <button style={btnOutline} onClick={cancelEditLesson}>Cancelar</button>
@@ -514,7 +515,7 @@ export default function AdminModulosPage() {
                               {lessonForm.lesson_type === 'quiz' && (
                                 <p style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)', margin: 0 }}>Ao adicionar a aula, o editor de perguntas do quiz abre em seguida.</p>
                               )}
-                              <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (segundos)" type="number" value={lessonForm.duration} onChange={(e) => setLessonForm((p) => ({ ...p, duration: e.target.value }))} />
+                              <input style={{ ...inputSx, maxWidth: '220px' }} placeholder="Duração (minutos)" aria-label="Duração (minutos)" type="number" value={lessonForm.duration} onChange={(e) => setLessonForm((p) => ({ ...p, duration: e.target.value }))} />
                               <div style={{ display: 'flex', gap: '8px' }}>
                                 <button type="submit" style={btnPrimary} disabled={saving}>{saving ? 'Salvando...' : 'Adicionar Aula'}</button>
                                 <button type="button" style={btnOutline} onClick={() => { setShowLessonForm(null); setLessonForm(EMPTY_LESSON); }}>Cancelar</button>

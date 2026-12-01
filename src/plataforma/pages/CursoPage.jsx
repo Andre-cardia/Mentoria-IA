@@ -5,13 +5,9 @@ import DOMPurify from 'dompurify';
 import { supabase } from '../../lib/supabase';
 import Layout from '../components/Layout';
 import { useLessonProgress } from '../hooks/useLessonProgress';
+import { formatCourseDuration } from '../lib/courses';
 
-function formatDuration(seconds) {
-  if (!seconds) return null;
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
+const formatDuration = formatCourseDuration;
 
 export default function CursoPage() {
   const { moduleId } = useParams();

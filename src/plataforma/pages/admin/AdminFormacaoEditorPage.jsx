@@ -948,7 +948,7 @@ function LessonFields({ heading, form, onChange, actions }) {
           getToken={getToken}
         />
       )}
-      <input style={{ ...inputSx, maxWidth: '220px' }} aria-label="Duração (segundos)" placeholder="Duração (segundos)" inputMode="numeric" value={form.duration} onChange={(e) => onChange((p) => ({ ...p, duration: e.target.value }))} />
+      <input style={{ ...inputSx, maxWidth: '220px' }} aria-label="Duração (minutos)" placeholder="Duração (minutos)" inputMode="numeric" value={form.duration} onChange={(e) => onChange((p) => ({ ...p, duration: e.target.value }))} />
       {durationError && (
         <p role="alert" style={{ margin: 0, color: 'var(--danger)', fontFamily: 'Space Mono, monospace', fontSize: '.7rem' }}>{durationError}</p>
       )}

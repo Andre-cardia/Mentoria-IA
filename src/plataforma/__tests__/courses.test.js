@@ -151,15 +151,15 @@ describe('conteúdo do curso para o aluno', () => {
 
   it('formata a duração', () => {
     expect(formatCourseDuration(0)).toBeNull();
-    expect(formatCourseDuration(45)).toBe('45s');
-    expect(formatCourseDuration(600)).toBe('10 min');
-    expect(formatCourseDuration(3900)).toBe('1h 05min');
-    expect(formatCourseDuration(7200)).toBe('2h');
+    expect(formatCourseDuration(45)).toBe('45 min');
+    expect(formatCourseDuration(60)).toBe('1h');
+    expect(formatCourseDuration(65)).toBe('1h 05min');
+    expect(formatCourseDuration(120)).toBe('2h');
   });
 
-  it('formatCourseDuration arredonda segundos fracionários', () => {
-    expect(formatCourseDuration(44.6)).toBe('45s');
+  it('formatCourseDuration arredonda minutos fracionários', () => {
+    expect(formatCourseDuration(44.6)).toBe('45 min');
     expect(formatCourseDuration(0.4)).toBeNull();
-    expect(formatCourseDuration('59.7')).toBe('1 min');
+    expect(formatCourseDuration('59.7')).toBe('1h');
   });
 });

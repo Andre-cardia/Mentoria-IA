@@ -56,7 +56,7 @@ function lessonsFixture() {
   return [
     // Simulado gravado com ordem baixa: a tela deve mostrá-lo por último.
     { id: 'q1', module_id: 'm1', title: 'Simulado do módulo', lesson_type: 'quiz', order: 0 },
-    { id: 'a', module_id: 'm1', title: 'O que é IA', lesson_type: 'video', order: 1, duration: 300 },
+    { id: 'a', module_id: 'm1', title: 'O que é IA', lesson_type: 'video', order: 1, duration: 5 },
     { id: 'b', module_id: 'm1', title: 'Leitura', lesson_type: 'text', order: 2 },
     { id: 'c', module_id: 'm2', title: 'Escrevendo prompts', lesson_type: 'video', order: 0 },
   ];
@@ -205,14 +205,14 @@ describe('AdminFormacaoEditorPage', () => {
 
     await user.click(within(box).getByRole('button', { name: '+ Aula' }));
     await user.type(within(box).getByLabelText('Título da aula'), 'Aula');
-    await user.type(within(box).getByLabelText('Duração (segundos)'), '1.5');
+    await user.type(within(box).getByLabelText('Duração (minutos)'), '1.5');
 
     expect(within(box).getByRole('alert')).toHaveTextContent(/número inteiro/);
     expect(within(box).getByRole('button', { name: 'Adicionar aula' })).toBeDisabled();
     expect(calls('lessons', 'insert')).toHaveLength(0);
 
-    await user.clear(within(box).getByLabelText('Duração (segundos)'));
-    await user.type(within(box).getByLabelText('Duração (segundos)'), '90');
+    await user.clear(within(box).getByLabelText('Duração (minutos)'));
+    await user.type(within(box).getByLabelText('Duração (minutos)'), '90');
     await user.click(within(box).getByRole('button', { name: 'Adicionar aula' }));
     await waitFor(() => expect(calls('lessons', 'insert')[0]?.payload.duration).toBe(90));
   });

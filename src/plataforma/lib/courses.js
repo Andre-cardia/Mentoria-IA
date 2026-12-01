@@ -52,7 +52,7 @@ export function coverExtension(mime) {
 export function parseDuration(raw) {
   const text = String(raw ?? '').trim();
   if (text === '') return { value: null, error: null };
-  if (!/^\d+$/.test(text)) return { value: null, error: 'A duração deve ser um número inteiro de segundos (0 ou mais).' };
+  if (!/^\d+$/.test(text)) return { value: null, error: 'A duração deve ser um número inteiro de minutos (0 ou mais).' };
   return { value: Number(text), error: null };
 }
 
@@ -138,18 +138,17 @@ export function coverPathFromUrl(url) {
 export const LESSON_TYPE_LABEL = { video: 'Vídeo', text: 'Leitura', activity: 'Atividade', quiz: 'Simulado' };
 
 /**
- * Duração legível a partir de segundos: "45s", "12 min", "1h 05min".
- * @param {number | null | undefined} seconds
+ * Duração legível a partir de minutos (unidade de `lessons.duration`):
+ * "12 min", "1h", "1h 05min".
+ * @param {number | null | undefined} minutes
  * @returns {string | null}
  */
-export function formatCourseDuration(seconds) {
-  const total = Math.round(Number(seconds) || 0);
+export function formatCourseDuration(minutes) {
+  const total = Math.round(Number(minutes) || 0);
   if (total <= 0) return null;
-  if (total < 60) return `${total}s`;
-  const minutes = Math.round(total / 60);
-  if (minutes < 60) return `${minutes} min`;
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
+  if (total < 60) return `${total} min`;
+  const h = Math.floor(total / 60);
+  const m = total % 60;
   return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, '0')}min`;
 }
 
