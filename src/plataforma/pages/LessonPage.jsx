@@ -8,19 +8,14 @@ import LessonActivityContent from '../components/LessonActivityContent';
 import { useLessonProgress } from '../hooks/useLessonProgress';
 import LessonQA from '../components/LessonQA';
 import LessonQuiz from '../components/LessonQuiz';
-import { COURSE_QUIZ_MAX_ATTEMPTS, buildCourseOutline, courseSequence } from '../lib/courses';
+import { COURSE_QUIZ_MAX_ATTEMPTS, buildCourseOutline, courseSequence, formatCourseDuration } from '../lib/courses';
 
 const TYPE_LABEL = { video: 'Vídeo', text: 'Leitura', activity: 'Atividade', quiz: 'Quiz' };
 const MODULE_QUIZ_LABEL = 'Simulado do Módulo';
 
 const FORMACAO_COURSE_SELECT = 'id, slug, title, modules(id, title, order, coming_soon, lessons(id, title, duration, lesson_type, order, quiz_questions(id)))';
 
-function formatDuration(seconds) {
-  if (!seconds) return null;
-  const m = Math.floor(seconds / 60);
-  const s = seconds % 60;
-  return `${m}:${String(s).padStart(2, '0')}`;
-}
+const formatDuration = formatCourseDuration;
 
 /** @type {import('react').CSSProperties} */
 const secondaryButton = {

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '../../../lib/supabase';
 import AdminLayout from '../../components/AdminLayout';
 import QuizBuilder from '../../components/QuizBuilder';
+import { formatDuration } from './adminSharedStyles';
 
 const inputSx = {
   width: '100%', background: 'var(--panel-2)',
@@ -147,7 +148,7 @@ export default function AdminAulasPage() {
                 )}
 
                 <div style={{ display: 'flex', gap: '12px' }}>
-                  <input style={{ ...inputSx, flex: 1 }} placeholder="Duração em segundos" type="number" value={form.duration} onChange={(e) => setForm((p) => ({ ...p, duration: e.target.value }))} />
+                  <input style={{ ...inputSx, flex: 1 }} placeholder="Duração em minutos" aria-label="Duração em minutos" type="number" value={form.duration} onChange={(e) => setForm((p) => ({ ...p, duration: e.target.value }))} />
                   <input style={{ ...inputSx, width: '120px' }} placeholder="Ordem" type="number" value={form.order} onChange={(e) => setForm((p) => ({ ...p, order: e.target.value }))} />
                 </div>
 
@@ -177,7 +178,7 @@ export default function AdminAulasPage() {
                   <span style={{ fontFamily: 'Space Mono, monospace', fontSize: '.6rem', textTransform: 'uppercase', letterSpacing: '.08em', color: 'var(--accent-text)', background: 'rgba(255,106,0,.08)', border: '1px solid rgba(255,106,0,.2)', borderRadius: '3px', padding: '2px 7px' }}>
                     {lesson.lesson_type ?? 'video'}
                   </span>
-                  {lesson.duration && <span style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)' }}>{Math.floor(lesson.duration / 60)}:{String(lesson.duration % 60).padStart(2, '0')}</span>}
+                  {lesson.duration && <span style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)' }}>{formatDuration(lesson.duration)}</span>}
                   <div style={{ display: 'flex', gap: '8px' }}>
                     <button onClick={() => startEdit(lesson)} style={{ padding: '6px 14px', background: 'transparent', border: '1px solid var(--line-strong)', borderRadius: '4px', color: 'var(--muted)', fontFamily: 'Space Grotesk, sans-serif', fontSize: '.8rem', cursor: 'pointer' }}>Editar</button>
                     <button onClick={() => remove(lesson.id)} style={{ padding: '6px 12px', background: 'transparent', border: '1px solid rgba(248,113,113,.3)', borderRadius: '4px', color: 'var(--danger)', fontFamily: 'Space Mono, monospace', fontSize: '.7rem', cursor: 'pointer' }}>Excluir</button>

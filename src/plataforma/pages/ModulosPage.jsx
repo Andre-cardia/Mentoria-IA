@@ -4,6 +4,7 @@ import DOMPurify from 'dompurify';
 import { supabase } from '../../lib/supabase';
 import Layout from '../components/Layout';
 import { useLessonProgress } from '../hooks/useLessonProgress';
+import { formatCourseDuration } from '../lib/courses';
 
 export default function ModulosPage() {
   const [modules, setModules] = useState([]);
@@ -28,12 +29,7 @@ export default function ModulosPage() {
     load();
   }, []);
 
-  function formatDuration(seconds) {
-    if (!seconds) return '';
-    const m = Math.floor(seconds / 60);
-    const s = seconds % 60;
-    return `${m}:${String(s).padStart(2, '0')}`;
-  }
+  const formatDuration = (minutes) => formatCourseDuration(minutes) ?? '';
 
   const totalProgress = getTotalProgress(modules);
 

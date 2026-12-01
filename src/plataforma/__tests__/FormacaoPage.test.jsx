@@ -28,7 +28,7 @@ function makeCourse() {
       {
         id: 'm2', title: 'Prompts', order: 1,
         lessons: [
-          { id: 'l3', title: 'Prompt básico', duration: 600, lesson_type: 'video', order: 0 },
+          { id: 'l3', title: 'Prompt básico', duration: 10, lesson_type: 'video', order: 0 },
           // Simulado sem perguntas: não aparece.
           { id: 'q2', title: 'Simulado do módulo', lesson_type: 'quiz', order: 1, quiz_questions: [] },
         ],
@@ -38,8 +38,8 @@ function makeCourse() {
         lessons: [
           // Simulado gravado antes das aulas: mesmo assim aparece por último.
           { id: 'q1', title: 'Simulado do módulo', lesson_type: 'quiz', order: 0, quiz_questions: questions(3) },
-          { id: 'l1', title: 'O que é IA', duration: 300, lesson_type: 'video', order: 1 },
-          { id: 'l2', title: 'História', duration: 1500, lesson_type: 'text', order: 2 },
+          { id: 'l1', title: 'O que é IA', duration: 5, lesson_type: 'video', order: 1 },
+          { id: 'l2', title: 'História', duration: 25, lesson_type: 'text', order: 2 },
         ],
       },
     ],
@@ -227,7 +227,7 @@ describe('FormacaoPage — página do curso', () => {
     course = makeCourse();
     course.modules.push({
       id: 'm3', title: 'Agentes', order: 2, coming_soon: true,
-      lessons: [{ id: 'l9', title: 'Aula escondida', duration: 900, lesson_type: 'video', order: 0 }],
+      lessons: [{ id: 'l9', title: 'Aula escondida', duration: 15, lesson_type: 'video', order: 0 }],
     });
     h.completed = new Set(['l1', 'l2', 'l3']);
     renderAt();

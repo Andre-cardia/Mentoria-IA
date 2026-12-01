@@ -53,7 +53,7 @@ describe('AdminModulosPage após a extração das peças compartilhadas', () => 
 
     await user.click(screen.getByRole('button', { name: /Agentes de IA/ }));
     await waitFor(() => expect(screen.getByText('Primeira aula')).toBeInTheDocument());
-    expect(screen.getByText('1:30')).toBeInTheDocument();
+    expect(screen.getByText('1h 30min')).toBeInTheDocument();
     expect(screen.getAllByTitle('Arrastar para reordenar')).toHaveLength(2);
     expect(screen.getByRole('button', { name: 'Duplicar' })).toBeInTheDocument();
   });
