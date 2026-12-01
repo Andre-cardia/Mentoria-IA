@@ -11,7 +11,7 @@ import ThemeToggle from './ThemeToggle';
 const NAV_ITEMS = [
   { to: '/inicio',       label: 'Início',      icon: 'home' },
   { to: '/cursos',       label: 'Trilhas',     icon: 'trilhas' },
-  { to: '/formacoes',    label: 'Formações',   icon: 'formacoes', badge: 'Em breve' },
+  { to: '/formacoes',    label: 'Formações',   icon: 'formacoes' },
   { to: '/ranking',      label: 'Corrida Estelar', icon: 'ranking' },
   { to: '/forum',        label: 'Fórum',       icon: 'forum' },
   { to: '/materiais',    label: 'Materiais',   icon: 'materiais' },

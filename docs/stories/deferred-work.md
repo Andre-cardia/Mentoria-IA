@@ -19,3 +19,21 @@
 - source_spec: `_bmad-output/specs/spec-formacoes/stories/15-2-gestao-das-formacoes.md`
   summary: Ordenação por arrastar (cursos, módulos, aulas) só funciona com mouse e grava em várias chamadas separadas; adicionar KeyboardSensor e um RPC de reordenação atômica, também em Cursos & Aulas da mentoria.
   evidence: Só PointerSensor configurado; persistOrder faz N updates paralelos sem transação (padrão herdado de AdminModulosPage).
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3-experiencia-do-aluno-nas-formacoes.md`
+  summary: Criar testes automatizados de banco para o limite NHF04 (módulo e curso), o sorteio do simulado do curso e o envio adulterado (pergunta fora do sorteio, chave malformada).
+  evidence: Hoje só o ensaio manual em produção com rollback (/tmp/ensaio43/ensaio.sql) cobre essas regras; os testes do front simulam o RPC.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3-experiencia-do-aluno-nas-formacoes.md`
+  summary: Testar a tabela de rotas das Formações (/formacoes, /formacoes/:slug, /formacoes/:slug/aulas/:lessonId, /formacoes/:slug/simulado) em plataforma-main.jsx.
+  evidence: Os testes montam cada página com rotas próprias; um erro de caminho no roteador real passaria.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3-experiencia-do-aluno-nas-formacoes.md`
+  summary: Dar ao admin um caminho para zerar ou conceder tentativas extras dos simulados de formação (story 15-6).
+  evidence: Com duas tentativas usadas o aluno fica bloqueado (NHF04) e só um ajuste direto no banco libera.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3-experiencia-do-aluno-nas-formacoes.md`
+  summary: Mostrar estado de acesso negado ao aluno sem acesso às Formações, em vez de lista vazia ou "Formação não encontrada".
+  evidence: O RLS esconde os cursos e a tela não distingue "sem acesso" de "não existe".
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3-experiencia-do-aluno-nas-formacoes.md`
+  summary: O catálogo busca todos os módulos e aulas de cada curso só para contar; trocar por contagem no servidor (view ou RPC) quando o catálogo crescer.
+  evidence: FormacoesPage seleciona modules(id, order, lessons(id, lesson_type, order)) para cada curso publicado.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3-experiencia-do-aluno-nas-formacoes.md`
+  summary: Em submit_quiz_attempt, pergunta sem opção correta ainda entra no total (nota máxima abaixo de 100%); a função da mentoria ficou idêntica à migração 35 de propósito.
+  evidence: v_total conta todas as quiz_questions da aula, mas o join com a opção correta só acha as que têm is_correct.

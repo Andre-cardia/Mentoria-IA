@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  buildCourseOutline,
+  courseSequence,
+  formatCourseDuration,
+  resumeLesson,
   coverExtension,
   coverFileError,
   coverPathFromUrl,
@@ -88,3 +92,54 @@ describe('regras auxiliares da gestão', () => {
   });
 });
 
+
+describe('conteúdo do curso para o aluno', () => {
+  const course = {
+    modules: [
+      { id: 'm2', order: 1, lessons: [{ id: 'c', order: 0, duration: 60 }, { id: 'q2', lesson_type: 'quiz', order: 1, quiz_questions: [] }] },
+      {
+        id: 'm1', order: 0,
+        lessons: [
+          { id: 'q1', lesson_type: 'quiz', order: 0, quiz_questions: [{ id: 'x' }, { id: 'y' }] },
+          { id: 'a', order: 1, duration: 120 },
+          { id: 'b', order: 2, duration: null },
+        ],
+      },
+    ],
+  };
+
+  it('ordena módulos, tira o simulado das aulas e o esconde se não tem perguntas', () => {
+    const outline = buildCourseOutline(course);
+    expect(outline.modules.map((m) => [m.id, m.number])).toEqual([['m1', 1], ['m2', 2]]);
+    expect(outline.lessons.map((l) => l.id)).toEqual(['a', 'b', 'c']);
+    expect(outline.modules[0].quiz).toMatchObject({ id: 'q1', questionCount: 2 });
+    expect(outline.modules[1].quiz).toBeNull();
+    expect(outline.modules[0].duration).toBe(120);
+    expect(outline.quizQuestionCount).toBe(2);
+  });
+
+  it('navega aulas e depois o simulado de cada módulo', () => {
+    expect(courseSequence(buildCourseOutline(course)).map((l) => l.id)).toEqual(['a', 'b', 'q1', 'c']);
+  });
+
+  it('retoma na primeira aula pendente, volta ao início com 100% e é nulo sem aulas', () => {
+    const lessons = [{ id: 'a' }, { id: 'b' }];
+    expect(resumeLesson(lessons, (id) => id === 'a')?.id).toBe('b');
+    expect(resumeLesson(lessons, () => true)?.id).toBe('a');
+    expect(resumeLesson([], () => false)).toBeNull();
+  });
+
+  it('formata a duração', () => {
+    expect(formatCourseDuration(0)).toBeNull();
+    expect(formatCourseDuration(45)).toBe('45s');
+    expect(formatCourseDuration(600)).toBe('10 min');
+    expect(formatCourseDuration(3900)).toBe('1h 05min');
+    expect(formatCourseDuration(7200)).toBe('2h');
+  });
+
+  it('formatCourseDuration arredonda segundos fracionários', () => {
+    expect(formatCourseDuration(44.6)).toBe('45s');
+    expect(formatCourseDuration(0.4)).toBeNull();
+    expect(formatCourseDuration('59.7')).toBe('1 min');
+  });
+});

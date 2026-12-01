@@ -10,6 +10,13 @@ export const MODULE_QUIZ_TITLE = 'Simulado do módulo';
 export const CONTENT_HAS_PROGRESS_CODE = 'NHF01';
 export const SECOND_MODULE_QUIZ_CODE = 'NHF02';
 export const MODULE_QUIZ_LIMIT_CODE = 'NHF03';
+// Migração 43: simulado de formação sem tentativas restantes.
+export const QUIZ_ATTEMPTS_EXHAUSTED_CODE = 'NHF04';
+
+export const COURSE_QUIZ_MAX_ATTEMPTS = 2;
+export const COURSE_QUIZ_SIZE = 20;
+export const QUIZ_PASS_SCORE = 70;
+export const ACADEMY_LABEL = 'Neural Hub Academy';
 
 export const CONTENT_HAS_PROGRESS_MESSAGE = 'Há alunos com progresso; não é possível remover.';
 
@@ -124,3 +131,76 @@ export function coverPathFromUrl(url) {
   }
 }
 
+
+export const LESSON_TYPE_LABEL = { video: 'Vídeo', text: 'Leitura', activity: 'Atividade', quiz: 'Simulado' };
+
+/**
+ * Duração legível a partir de segundos: "45s", "12 min", "1h 05min".
+ * @param {number | null | undefined} seconds
+ * @returns {string | null}
+ */
+export function formatCourseDuration(seconds) {
+  const total = Math.round(Number(seconds) || 0);
+  if (total <= 0) return null;
+  if (total < 60) return `${total}s`;
+  const minutes = Math.round(total / 60);
+  if (minutes < 60) return `${minutes} min`;
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return m === 0 ? `${h}h` : `${h}h ${String(m).padStart(2, '0')}min`;
+}
+
+/**
+ * Conteúdo do curso como o aluno vê: módulos na ordem, aulas comuns e o
+ * simulado do módulo por último (só quando tem perguntas). O simulado
+ * fica fora da contagem de aulas. `quizQuestionCount` soma as perguntas
+ * de todas as aulas quiz do curso, que formam o banco do simulado do curso.
+ * @param {{ modules?: Array<{ id: string, title?: string, order?: number | null, lessons?: any[] | null }> | null } | null | undefined} course
+ */
+export function buildCourseOutline(course) {
+  const modules = [...(course?.modules ?? [])]
+    .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+    .map((mod, index) => {
+      const { regular, quiz, extraQuizzes } = splitModuleLessons(mod.lessons);
+      const quizQuestions = quiz?.quiz_questions?.length ?? 0;
+      const bankQuestions = [quiz, ...extraQuizzes]
+        .filter(Boolean)
+        .reduce((sum, q) => sum + (q.quiz_questions?.length ?? 0), 0);
+      return {
+        id: mod.id,
+        title: mod.title ?? '',
+        number: index + 1,
+        lessons: regular,
+        quiz: quiz && quizQuestions > 0 ? { ...quiz, questionCount: quizQuestions } : null,
+        duration: regular.reduce((sum, l) => sum + (Number(l.duration) || 0), 0),
+        bankQuestions,
+      };
+    });
+  const lessons = modules.flatMap((m) => m.lessons);
+  return {
+    modules,
+    lessons,
+    quizQuestionCount: modules.reduce((sum, m) => sum + m.bankQuestions, 0),
+  };
+}
+
+/**
+ * Sequência de navegação do curso: aulas comuns de cada módulo e o
+ * simulado do módulo logo depois delas.
+ * @param {ReturnType<typeof buildCourseOutline>} outline
+ */
+export function courseSequence(outline) {
+  return outline.modules.flatMap((m) => (m.quiz ? [...m.lessons, m.quiz] : m.lessons));
+}
+
+/**
+ * Aula para começar ou continuar: a primeira comum não concluída; com o
+ * curso completo, a primeira; sem aulas, null.
+ * @template {{ id: string }} T
+ * @param {T[]} lessons
+ * @param {(id: string) => boolean} isComplete
+ * @returns {T | null}
+ */
+export function resumeLesson(lessons, isComplete) {
+  return lessons.find((l) => !isComplete(l.id)) ?? lessons[0] ?? null;
+}

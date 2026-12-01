@@ -17,6 +17,8 @@ export const DashboardPage    = lazy(() => import('./plataforma/pages/DashboardP
 export const CursosPage       = lazy(() => import('./plataforma/pages/CursosPage'));
 export const CursoPage        = lazy(() => import('./plataforma/pages/CursoPage'));
 export const FormacoesPage    = lazy(() => import('./plataforma/pages/FormacoesPage'));
+export const FormacaoPage     = lazy(() => import('./plataforma/pages/FormacaoPage'));
+export const FormacaoSimuladoPage = lazy(() => import('./plataforma/pages/FormacaoSimuladoPage'));
 export const RankingPage       = lazy(() => import('./plataforma/pages/RankingPage'));
 export const ForumPage        = lazy(() => import('./plataforma/pages/ForumPage'));
 export const MateriaisPage    = lazy(() => import('./plataforma/pages/MateriaisPage'));
@@ -67,6 +69,9 @@ createRoot(document.getElementById('root')).render(
             <Route path="/inicio"    element={<ProtectedRoute><ProfileGuard><DashboardPage /></ProfileGuard></ProtectedRoute>} />
             <Route path="/cursos"    element={<ProtectedRoute><ProfileGuard><CursosPage /></ProfileGuard></ProtectedRoute>} />
             <Route path="/formacoes" element={<ProtectedRoute><ProfileGuard><FormacoesPage /></ProfileGuard></ProtectedRoute>} />
+            <Route path="/formacoes/:slug" element={<ProtectedRoute><ProfileGuard><FormacaoPage /></ProfileGuard></ProtectedRoute>} />
+            <Route path="/formacoes/:slug/aulas/:lessonId" element={<ProtectedRoute><ProfileGuard><LessonPage /></ProfileGuard></ProtectedRoute>} />
+            <Route path="/formacoes/:slug/simulado" element={<ProtectedRoute><ProfileGuard><FormacaoSimuladoPage /></ProfileGuard></ProtectedRoute>} />
             <Route path="/cursos/:moduleId" element={<ProtectedRoute><ProfileGuard><CursoPage /></ProfileGuard></ProtectedRoute>} />
             <Route path="/cursos/:moduleId/aulas/:lessonId" element={<ProtectedRoute><ProfileGuard><LessonPage /></ProfileGuard></ProtectedRoute>} />
             {/* Redirecionamentos de rotas legadas */}
