@@ -31,7 +31,7 @@ export function DragHandle({ listeners, attributes, isDragging }) {
 
 // ─── Componente: Item sortável de módulo (ou curso) ──────────────────────────
 
-export function SortableModuleItem({ mod, children }) {
+export function SortableModuleItem({ mod, children, disabled = false }) {
   const {
     attributes,
     listeners,
@@ -39,7 +39,7 @@ export function SortableModuleItem({ mod, children }) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: mod.id });
+  } = useSortable({ id: mod.id, disabled });
 
   /** @type {import('react').CSSProperties} */
   const style = {
@@ -89,19 +89,22 @@ export function SortableLessonItem({ lesson, children }) {
 
 // ─── Componente: selo de status da formação ─────────────────────────────────
 
-/** @param {{ status: string }} props */
+const STATUS_LABEL = { published: 'Publicado', draft: 'Rascunho', coming_soon: 'Em breve' };
+
+/** @param {{ status: 'published' | 'draft' | 'coming_soon' | string }} props */
 export function StatusBadge({ status }) {
-  const published = status === 'published';
+  // Publicado e "em breve" em destaque; rascunho em tom neutro.
+  const highlighted = status === 'published' || status === 'coming_soon';
   return (
     <span style={{
       fontFamily: 'Space Mono, monospace', fontSize: '.62rem', fontWeight: 700,
       textTransform: 'uppercase', letterSpacing: '.06em', borderRadius: '3px', padding: '2px 8px',
-      background: published ? 'var(--accent-soft)' : 'var(--panel-2)',
-      color: published ? 'var(--accent-text)' : 'var(--muted)',
-      border: `1px solid ${published ? 'var(--accent)' : 'var(--line-strong)'}`,
+      background: highlighted ? 'var(--accent-soft)' : 'var(--panel-2)',
+      color: highlighted ? 'var(--accent-text)' : 'var(--muted)',
+      border: `1px solid ${highlighted ? 'var(--accent)' : 'var(--line-strong)'}`,
       whiteSpace: 'nowrap',
     }}>
-      {published ? 'Publicado' : 'Rascunho'}
+      {STATUS_LABEL[status] ?? STATUS_LABEL.draft}
     </span>
   );
 }

@@ -34,6 +34,7 @@ import {
 import {
   COURSE_COVER_BUCKET,
   COURSE_COVER_TYPES,
+  COURSE_NOTICE_MAX,
   CONTENT_HAS_PROGRESS_CODE,
   CONTENT_HAS_PROGRESS_MESSAGE,
   SECOND_MODULE_QUIZ_CODE,
@@ -69,6 +70,23 @@ function lessonPayload(form, duration) {
     content: ['text', 'activity'].includes(form.lesson_type) ? (form.content || null) : null,
     duration,
   };
+}
+
+/**
+ * Corta pelo número de caracteres (code points), sem partir emoji ao
+ * meio. O check do banco usa char_length, que também conta code points.
+ */
+function clampNotice(raw) {
+  return Array.from(String(raw ?? '')).slice(0, COURSE_NOTICE_MAX).join('');
+}
+
+function noticeLength(raw) {
+  return Array.from(String(raw ?? '')).length;
+}
+
+/** Aviso do curso: vazio é nulo; nunca passa do limite do banco. */
+function noticeValue(raw) {
+  return clampNotice(String(raw ?? '').trim()).trim() || null;
 }
 
 async function getToken() {
@@ -122,10 +140,11 @@ export default function AdminFormacaoEditorPage() {
   const [loadError, setLoadError] = useState(false);
   const [reloadKey, setReloadKey] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [courseForm, setCourseForm] = useState({ title: '', description: '' });
+  const [courseForm, setCourseForm] = useState({ title: '', description: '', notice: '' });
   const [savingCourse, setSavingCourse] = useState(false);
   const [uploading, setUploading] = useState(false);
   const fileRef = useRef(/** @type {HTMLInputElement | null} */ (null));
+  const togglingRef = useRef(false);
 
   const [modules, setModules] = useState([]);
   const [lessons, setLessons] = useState(/** @type {Record<string, any[]>} */ ({}));
@@ -173,7 +192,7 @@ export default function AdminFormacaoEditorPage() {
         const content = await fetchContent(courseId);
         if (!active) return;
         setCourse(data);
-        setCourseForm({ title: data.title ?? '', description: data.description ?? '' });
+        setCourseForm({ title: data.title ?? '', description: data.description ?? '', notice: data.notice ?? '' });
         setModules(content.modules);
         setLessons(content.grouped);
         setQuizCounts(content.counts);
@@ -219,10 +238,12 @@ export default function AdminFormacaoEditorPage() {
     const res = await supabase.from('courses').update({
       title,
       description: courseForm.description.trim() || null,
+      notice: noticeValue(courseForm.notice),
     }).eq('id', courseId).select('*');
     setSavingCourse(false);
     if (affectedNothing(res)) { toast.error('Erro ao salvar os dados da formação'); return; }
     setCourse(res.data[0]);
+    setCourseForm((p) => ({ ...p, notice: res.data[0].notice ?? '' }));
     toast.success(res.data[0].status === 'published' ? 'Alterações salvas' : 'Rascunho salvo');
   }
 
@@ -230,17 +251,20 @@ export default function AdminFormacaoEditorPage() {
     const status = course.status === 'published' ? 'draft' : 'published';
     const title = courseForm.title.trim();
     if (!title) { toast.error('Informe o título antes de publicar'); return; }
-    // Publicar também grava título e descrição ainda não salvos.
+    // Publicar também grava título, descrição e aviso ainda não salvos.
+    const notice = noticeValue(courseForm.notice);
     const res = await supabase.from('courses').update({
       status,
       title,
       description: courseForm.description.trim() || null,
+      notice,
     }).eq('id', courseId).select('id');
     if (affectedNothing(res)) {
       toast.error(status === 'published' ? 'Erro ao publicar' : 'Erro ao despublicar');
       return;
     }
-    setCourse((p) => ({ ...p, status, title, description: courseForm.description.trim() || null }));
+    setCourse((p) => ({ ...p, status, title, description: courseForm.description.trim() || null, notice }));
+    setCourseForm((p) => ({ ...p, notice: notice ?? '' }));
     toast.success(status === 'published' ? 'Formação publicada' : 'Formação despublicada');
   }
 
@@ -331,6 +355,20 @@ export default function AdminFormacaoEditorPage() {
       message: `Remover o módulo "${mod.title}" com todas as aulas e o simulado? Esta ação não pode ser desfeita.`,
       onConfirm: () => deleteMod(mod.id),
     });
+  }
+
+  async function toggleComingSoon(mod) {
+    // Guarda síncrona: dois cliques antes do re-render fariam dois updates.
+    if (togglingRef.current) return;
+    togglingRef.current = true;
+    const comingSoon = !mod.coming_soon;
+    setSaving(true);
+    const res = await supabase.from('modules').update({ coming_soon: comingSoon }).eq('id', mod.id).select('id');
+    togglingRef.current = false;
+    setSaving(false);
+    if (affectedNothing(res)) { toast.error('Erro ao alterar o módulo'); return; }
+    setModules((p) => p.map((m) => (m.id === mod.id ? { ...m, coming_soon: comingSoon } : m)));
+    toast.success(comingSoon ? 'Módulo marcado como em breve' : 'Módulo liberado para os alunos');
   }
 
   async function deleteMod(id) {
@@ -645,6 +683,20 @@ export default function AdminFormacaoEditorPage() {
                 onChange={(e) => setCourseForm((p) => ({ ...p, description: e.target.value }))}
               />
             </div>
+            <div>
+              <label htmlFor="course-notice" style={labelSx}>Aviso aos alunos (opcional)</label>
+              <textarea
+                id="course-notice"
+                style={{ ...inputSx, minHeight: '64px', resize: 'vertical' }}
+                placeholder="Ex.: os módulos 2 e 3 estão em produção e chegam em breve."
+                aria-describedby="course-notice-help"
+                value={courseForm.notice}
+                onChange={(e) => setCourseForm((p) => ({ ...p, notice: clampNotice(e.target.value) }))}
+              />
+              <div id="course-notice-help" style={{ marginTop: '4px', fontFamily: 'Space Mono, monospace', fontSize: '.65rem', color: 'var(--muted)' }}>
+                Aparece em destaque no topo da página do curso. {noticeLength(courseForm.notice)}/{COURSE_NOTICE_MAX}
+              </div>
+            </div>
             <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '.7rem', color: 'var(--muted)' }}>
               Endereço: /formacoes/{course.slug}
             </div>
@@ -704,7 +756,7 @@ export default function AdminFormacaoEditorPage() {
                 const { regular, quiz, extraQuizzes } = splitModuleLessons(lessons[mod.id]);
                 const isOpen = !collapsed[mod.id];
                 return (
-                  <SortableModuleItem key={mod.id} mod={mod}>
+                  <SortableModuleItem key={mod.id} mod={mod} disabled={saving}>
                     {({ dragHandle }) => (
                       <div data-testid={`module-${mod.id}`}>
                         {editingModId === mod.id ? (
@@ -727,9 +779,22 @@ export default function AdminFormacaoEditorPage() {
                               </span>
                               <span style={{ marginLeft: '12px', color: 'var(--accent-text)', fontSize: '.85rem' }}>{isOpen ? '▲' : '▼'}</span>
                             </button>
+                            {mod.coming_soon && <StatusBadge status="coming_soon" />}
                             <div style={{ display: 'flex', gap: '8px' }}>
-                              <button type="button" style={btnOutline} onClick={() => startEditMod(mod)}>Editar</button>
-                              <button type="button" style={btnDanger} onClick={() => askDeleteMod(mod)}>Remover</button>
+                              <button
+                                type="button"
+                                style={btnOutline}
+                                aria-pressed={!!mod.coming_soon}
+                                title={mod.coming_soon
+                                  ? 'Liberar: os alunos passam a ver as aulas e o simulado deste módulo.'
+                                  : 'Em breve: os alunos veem só o título, sem aulas nem simulado.'}
+                                disabled={saving}
+                                onClick={() => toggleComingSoon(mod)}
+                              >
+                                {mod.coming_soon ? 'Liberar módulo' : 'Marcar em breve'}
+                              </button>
+                              <button type="button" style={btnOutline} disabled={saving} onClick={() => startEditMod(mod)}>Editar</button>
+                              <button type="button" style={btnDanger} disabled={saving} onClick={() => askDeleteMod(mod)}>Remover</button>
                             </div>
                           </div>
                         )}

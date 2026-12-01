@@ -222,4 +222,79 @@ describe('FormacaoPage — página do curso', () => {
     await screen.findByRole('button', { name: 'Começar curso' });
     expect(screen.queryByRole('button', { name: 'Simulado do Curso' })).toBeNull();
   });
+
+  it('módulo em breve: painel com número, título e etiqueta, sem abrir e fora das contagens', async () => {
+    course = makeCourse();
+    course.modules.push({
+      id: 'm3', title: 'Agentes', order: 2, coming_soon: true,
+      lessons: [{ id: 'l9', title: 'Aula escondida', duration: 900, lesson_type: 'video', order: 0 }],
+    });
+    h.completed = new Set(['l1', 'l2', 'l3']);
+    renderAt();
+    const panel = await screen.findByRole('region', { name: 'Agentes — conteúdo em breve' });
+    expect(within(panel).getByRole('heading', { name: 'Agentes — conteúdo em breve' })).toBeInTheDocument();
+    expect(panel).toBe(screen.getByTestId('modulo-em-breve-m3'));
+    expect(panel).toHaveTextContent('Módulo 3');
+    expect(panel).toHaveTextContent('Agentes');
+    expect(panel).toHaveTextContent('Em breve');
+    expect(within(panel).queryByRole('button')).toBeNull();
+    expect(screen.queryByText('Aula escondida')).toBeNull();
+    expect(screen.getByText('2 módulos · 3 aulas · Certificado ao concluir')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Progresso do curso' })).toHaveAttribute('aria-valuenow', '100');
+    const call = h.fake.calls.find((c) => c.table === 'courses');
+    expect(call.columns).toContain('coming_soon');
+    expect(call.columns).toContain('notice');
+  });
+
+  it('só o módulo 1 disponível: 1 módulo · 3 aulas e o 1º disponível abre', async () => {
+    course = makeCourse();
+    course.modules[0] = { ...course.modules[0], coming_soon: true };
+    h.completed = new Set(['l1', 'l2']);
+    renderAt();
+    expect(await screen.findByText('1 módulo · 2 aulas · Certificado ao concluir')).toBeInTheDocument();
+    expect(screen.getByRole('progressbar', { name: 'Progresso do curso' })).toHaveAttribute('aria-valuenow', '100');
+    expect(screen.getByRole('button', { name: /Módulo 1\s*Introdução/ })).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByTestId('modulo-em-breve-m2')).toHaveTextContent('Módulo 2');
+  });
+
+  it('módulo 1 em breve: o primeiro disponível abre e o botão começa nele', async () => {
+    course = makeCourse();
+    course.modules[1] = { ...course.modules[1], coming_soon: true };
+    renderAt();
+    const second = await screen.findByRole('button', { name: /Módulo 2\s*Prompts/ });
+    expect(second).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.click(screen.getByRole('button', { name: 'Começar curso' }));
+    expect(await screen.findByText('Aula l3')).toBeInTheDocument();
+  });
+
+  it('simulado do curso some quando só módulos em breve têm perguntas', async () => {
+    course = makeCourse();
+    course.modules[1] = { ...course.modules[1], coming_soon: true };
+    renderAt();
+    await screen.findByRole('button', { name: 'Começar curso' });
+    expect(screen.queryByRole('button', { name: 'Simulado do Curso' })).toBeNull();
+  });
+
+  it('todos os módulos em breve: mensagem clara em vez de 0 módulos', async () => {
+    course = makeCourse();
+    course.modules = course.modules.map((m) => ({ ...m, coming_soon: true }));
+    renderAt();
+    expect(await screen.findByText('Os módulos serão liberados em breve.')).toBeInTheDocument();
+    expect(screen.getByText('Módulos em breve · Certificado ao concluir')).toBeInTheDocument();
+    expect(screen.queryByText(/0 módulos/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Começar curso' })).toBeDisabled();
+    expect(screen.getAllByRole('heading', { name: /conteúdo em breve/ })).toHaveLength(2);
+  });
+
+  it('aviso do curso aparece como faixa; vazio não mostra nada', async () => {
+    course = { ...makeCourse(), notice: 'Módulos 2 e 3 em produção. Chegam em breve!' };
+    const { unmount } = renderAt();
+    expect(await screen.findByRole('note', { name: 'Aviso do curso' })).toHaveTextContent('Módulos 2 e 3 em produção. Chegam em breve!');
+    unmount();
+
+    course = { ...makeCourse(), notice: '   ' };
+    renderAt();
+    await screen.findByRole('heading', { name: 'Fundamentos da IA' });
+    expect(screen.queryByRole('note', { name: 'Aviso do curso' })).toBeNull();
+  });
 });

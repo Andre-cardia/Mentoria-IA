@@ -170,9 +170,10 @@ export default function FormacaoSimuladoPage() {
         return;
       }
       if (submitError.code === INVALID_ATTEMPT_CODE && course) {
-        // A tentativa já foi enviada (outra aba) ou ficou inválida:
-        // recomeça com a tentativa que o servidor indicar.
-        start(course.id, 'Esta tentativa já tinha sido enviada. Carregamos o simulado de novo.');
+        // A tentativa já foi enviada ou descartada (outra aba), ou o
+        // simulado mudou (pergunta removida, módulo "em breve"): recomeça
+        // com a tentativa que o servidor indicar.
+        start(course.id, 'Esta tentativa não vale mais (já foi enviada ou o simulado mudou). Carregamos o simulado de novo.');
         return;
       }
       setError('Não foi possível enviar suas respostas. Revise sua conexão e tente novamente.');

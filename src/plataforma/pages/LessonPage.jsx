@@ -13,7 +13,7 @@ import { COURSE_QUIZ_MAX_ATTEMPTS, buildCourseOutline, courseSequence } from '..
 const TYPE_LABEL = { video: 'Vídeo', text: 'Leitura', activity: 'Atividade', quiz: 'Quiz' };
 const MODULE_QUIZ_LABEL = 'Simulado do Módulo';
 
-const FORMACAO_COURSE_SELECT = 'id, slug, title, modules(id, title, order, lessons(id, title, duration, lesson_type, order, quiz_questions(id)))';
+const FORMACAO_COURSE_SELECT = 'id, slug, title, modules(id, title, order, coming_soon, lessons(id, title, duration, lesson_type, order, quiz_questions(id)))';
 
 function formatDuration(seconds) {
   if (!seconds) return null;
@@ -140,7 +140,10 @@ export default function LessonPage() {
             .maybeSingle(),
         ]);
         if (cancelled) return;
-        const belongs = (courseRes.data?.modules ?? []).some((m) => (m.lessons ?? []).some((l) => l.id === lessonId));
+        // Aula de módulo "em breve" não pertence ao curso para o aluno (o RLS
+        // já a esconde dele; o admin a lê, mas aqui ela também fica fora).
+        const belongs = (courseRes.data?.modules ?? [])
+          .some((m) => !m.coming_soon && (m.lessons ?? []).some((l) => l.id === lessonId));
         if (lessonRes.error || courseRes.error || !courseRes.data || !belongs) {
           setError('Aula não encontrada nesta formação.');
           setLesson(null);

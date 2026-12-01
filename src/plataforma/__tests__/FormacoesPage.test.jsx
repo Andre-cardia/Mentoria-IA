@@ -62,6 +62,36 @@ describe('FormacoesPage — catálogo', () => {
     expect(screen.queryByText('Em breve')).toBeNull();
   });
 
+  it('contagens do card ignoram módulos em breve e o select pede coming_soon', async () => {
+    h.handler = () => ({
+      data: [{
+        ...COURSES[0],
+        modules: [
+          ...COURSES[0].modules,
+          { id: 'm9', order: 2, coming_soon: true, lessons: [{ id: 'x', lesson_type: 'video' }, { id: 'y', lesson_type: 'video' }] },
+        ],
+      }],
+      error: null,
+    });
+    renderCatalog();
+    const card = await screen.findByRole('link', { name: /Fundamentos da IA/ });
+    expect(card).toHaveAccessibleName(expect.stringContaining('3 aulas · 2 módulos'));
+    const call = h.fake.calls.find((c) => c.table === 'courses');
+    expect(call.columns).toContain('coming_soon');
+  });
+
+  it('curso só com módulos em breve mostra "Em breve" no card, não 0 aulas · 0 módulos', async () => {
+    h.handler = () => ({
+      data: [{ ...COURSES[1], modules: [{ id: 'm3', order: 0, coming_soon: true, lessons: [{ id: 'd' }] }] }],
+      error: null,
+    });
+    renderCatalog();
+    const card = await screen.findByRole('link', { name: /NotebookLM/ });
+    expect(card).toHaveAccessibleName(expect.stringContaining('Em breve'));
+    expect(card).not.toHaveTextContent('0 aulas');
+    expect(card).not.toHaveTextContent('0 módulos');
+  });
+
   it('o card inteiro abre a página do curso', async () => {
     renderCatalog();
     await userEvent.click(await screen.findByRole('link', { name: /NotebookLM/ }));

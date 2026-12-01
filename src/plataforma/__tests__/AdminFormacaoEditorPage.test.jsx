@@ -395,4 +395,112 @@ describe('AdminFormacaoEditorPage', () => {
     await waitFor(() => expect(calls('courses', 'update').length).toBeGreaterThan(0));
     expect(calls('courses', 'update')[0].payload).toEqual(expect.objectContaining({ status: 'published', title: 'Fundamentos da IA (novo)' }));
   });
+
+  it('aviso aos alunos: limita a 300 caracteres e é salvo com título e descrição', async () => {
+    const user = userEvent.setup();
+    renderEditor();
+    const notice = await screen.findByLabelText('Aviso aos alunos (opcional)');
+    fireEvent.change(notice, { target: { value: 'x'.repeat(320) } });
+    expect(notice).toHaveValue('x'.repeat(300));
+    expect(screen.getByText(/300\/300/)).toBeInTheDocument();
+
+    fireEvent.change(notice, { target: { value: '  Módulos 2 e 3 chegam em breve.  ' } });
+    await user.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+    await waitFor(() => expect(calls('courses', 'update').length).toBe(1));
+    expect(calls('courses', 'update')[0].payload).toEqual({
+      title: 'Fundamentos da IA', description: 'Do zero', notice: 'Módulos 2 e 3 chegam em breve.',
+    });
+    // Depois de salvar, o campo mostra o valor gravado (sem os espaços).
+    await waitFor(() => expect(notice).toHaveValue('Módulos 2 e 3 chegam em breve.'));
+  });
+
+  it('aviso conta e corta por caractere, sem partir emoji', async () => {
+    const user = userEvent.setup();
+    renderEditor();
+    const notice = await screen.findByLabelText('Aviso aos alunos (opcional)');
+    // 299 letras + 3 emoji: só o 1º emoji cabe, inteiro.
+    fireEvent.change(notice, { target: { value: `${'a'.repeat(299)}🚀🚀🚀` } });
+    expect(notice).toHaveValue(`${'a'.repeat(299)}🚀`);
+    expect(screen.getByText(/300\/300/)).toBeInTheDocument();
+
+    fireEvent.change(notice, { target: { value: '🚀'.repeat(150) } });
+    expect(screen.getByText(/150\/300/)).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Salvar rascunho' }));
+    await waitFor(() => expect(calls('courses', 'update').length).toBe(1));
+    expect(calls('courses', 'update')[0].payload.notice).toBe('🚀'.repeat(150));
+  });
+
+  it('aviso vazio é gravado como nulo, também ao publicar', async () => {
+    const user = userEvent.setup();
+    h.handler = handlerWith({}, { course: { ...COURSE, notice: 'Antigo' } });
+    renderEditor();
+    const notice = await screen.findByLabelText('Aviso aos alunos (opcional)');
+    expect(notice).toHaveValue('Antigo');
+    await user.clear(notice);
+    await user.click(screen.getByRole('button', { name: 'Publicar' }));
+    await waitFor(() => expect(calls('courses', 'update').length).toBe(1));
+    expect(calls('courses', 'update')[0].payload).toEqual(expect.objectContaining({ status: 'published', notice: null }));
+  });
+
+  it('marca e libera o módulo em breve com etiqueta visível', async () => {
+    const user = userEvent.setup();
+    let comingSoon = false;
+    h.handler = handlerWith({
+      'modules:select': () => ({ data: MODULES.map((m) => (m.id === 'm2' ? { ...m, coming_soon: comingSoon } : m)), error: null }),
+    });
+    renderEditor();
+    const box = await screen.findByTestId('module-m2');
+    expect(within(box).queryByText('Em breve')).toBeNull();
+
+    await user.click(within(box).getByRole('button', { name: 'Marcar em breve' }));
+    await waitFor(() => expect(calls('modules', 'update').length).toBe(1));
+    const [first] = calls('modules', 'update');
+    expect(first.payload).toEqual({ coming_soon: true });
+    expect(eqValue(first, 'id')).toBe('m2');
+    expect(await within(box).findByText('Em breve')).toBeInTheDocument();
+    expect(within(box).getByRole('button', { name: 'Liberar módulo' })).toHaveAttribute('aria-pressed', 'true');
+    // O módulo do lado continua sem a etiqueta.
+    expect(within(screen.getByTestId('module-m1')).queryByText('Em breve')).toBeNull();
+    comingSoon = true;
+
+    await user.click(within(box).getByRole('button', { name: 'Liberar módulo' }));
+    await waitFor(() => expect(calls('modules', 'update').length).toBe(2));
+    expect(calls('modules', 'update')[1].payload).toEqual({ coming_soon: false });
+    await waitFor(() => expect(within(box).queryByText('Em breve')).toBeNull());
+    expect(h.toast.success).toHaveBeenCalledWith('Módulo liberado para os alunos');
+  });
+
+  it('enquanto o em breve grava, as ações dos módulos ficam bloqueadas e o duplo clique faz um update', async () => {
+    let release;
+    h.handler = handlerWith({
+      'modules:update': (call) => new Promise((resolve) => {
+        release = () => resolve({ data: [{ id: eqValue(call, 'id') }], error: null });
+      }),
+    });
+    renderEditor();
+    const box = await screen.findByTestId('module-m1');
+    const toggle = within(box).getByRole('button', { name: 'Marcar em breve' });
+    fireEvent.click(toggle);
+    fireEvent.click(toggle);
+    const other = screen.getByTestId('module-m2');
+    await waitFor(() => expect(within(other).getByRole('button', { name: 'Marcar em breve' })).toBeDisabled());
+    expect(within(other).getAllByRole('button', { name: 'Editar' })[0]).toBeDisabled();
+    expect(within(other).getAllByRole('button', { name: 'Remover' })[0]).toBeDisabled();
+    expect(within(box).getAllByRole('button', { name: 'Editar' })[0]).toBeDisabled();
+    expect(calls('modules', 'update')).toHaveLength(1);
+    release();
+    expect(await within(box).findByRole('button', { name: 'Liberar módulo' })).toBeEnabled();
+    expect(within(other).getAllByRole('button', { name: 'Editar' })[0]).toBeEnabled();
+    expect(calls('modules', 'update')).toHaveLength(1);
+  });
+
+  it('falha ao marcar em breve mantém o módulo como estava', async () => {
+    const user = userEvent.setup();
+    h.handler = handlerWith({ 'modules:update': () => ({ data: [], error: null }) });
+    renderEditor();
+    const box = await screen.findByTestId('module-m1');
+    await user.click(within(box).getByRole('button', { name: 'Marcar em breve' }));
+    await waitFor(() => expect(h.toast.error).toHaveBeenCalledWith('Erro ao alterar o módulo'));
+    expect(within(box).queryByText('Em breve')).toBeNull();
+  });
 });

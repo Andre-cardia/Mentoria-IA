@@ -8,6 +8,7 @@ import { useAuth } from '../context/useAuth';
 import { useLessonProgress } from '../hooks/useLessonProgress';
 import {
   ACADEMY_LABEL,
+  COMING_SOON_LABEL,
   COURSE_QUIZ_MAX_ATTEMPTS,
   COURSE_QUIZ_SIZE,
   LESSON_TYPE_LABEL,
@@ -17,8 +18,8 @@ import {
   resumeLesson,
 } from '../lib/courses';
 
-const COURSE_SELECT = 'id, slug, title, description, cover_url, '
-  + 'modules(id, title, order, lessons(id, title, duration, lesson_type, order, quiz_questions(id)))';
+const COURSE_SELECT = 'id, slug, title, description, cover_url, notice, '
+  + 'modules(id, title, order, coming_soon, lessons(id, title, duration, lesson_type, order, quiz_questions(id)))';
 
 /** @type {import('react').CSSProperties} */
 const eyebrow = {
@@ -70,6 +71,44 @@ function AttemptsSummary({ scores }) {
         </span>
       )}
     </span>
+  );
+}
+
+/** @type {import('react').CSSProperties} */
+const visuallyHidden = {
+  position: 'absolute', width: '1px', height: '1px', padding: 0, margin: '-1px',
+  overflow: 'hidden', clip: 'rect(0, 0, 0, 0)', whiteSpace: 'nowrap', border: 0,
+};
+
+/** @type {import('react').CSSProperties} */
+const comingSoonBadge = {
+  fontFamily: 'Space Mono, monospace', fontSize: '.65rem', fontWeight: 700,
+  textTransform: 'uppercase', letterSpacing: '.06em', whiteSpace: 'nowrap',
+  color: 'var(--accent-text)', background: 'var(--accent-soft)',
+  border: '1px solid rgba(255,106,0,.25)', borderRadius: '3px', padding: '2px 8px',
+};
+
+/** Módulo "em breve": só número, título e etiqueta, sem abrir. */
+function ComingSoonPanel({ mod }) {
+  const headingId = `modulo-em-breve-titulo-${mod.id}`;
+  return (
+    <section
+      data-testid={`modulo-em-breve-${mod.id}`}
+      aria-labelledby={headingId}
+      style={{
+        background: 'var(--panel)', border: '1px dashed var(--line-strong)', borderRadius: '8px',
+        display: 'flex', alignItems: 'center', gap: '16px', padding: '16px 20px',
+      }}
+    >
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ ...eyebrow, fontSize: '.65rem', marginBottom: '4px' }}>Módulo {mod.number}</div>
+        <h3 id={headingId} style={{ margin: 0, fontWeight: 700, fontSize: '1.05rem', color: 'var(--muted)' }}>
+          {mod.title}
+          <span style={visuallyHidden}> — conteúdo em breve</span>
+        </h3>
+      </div>
+      <span aria-hidden="true" style={comingSoonBadge}>{COMING_SOON_LABEL}</span>
+    </section>
   );
 }
 
@@ -263,7 +302,15 @@ export default function FormacaoPage() {
   const courseScores = courseAttempts ? courseAttempts.map((a) => a.score) : null;
   const courseQuizExhausted = !!courseScores && courseScores.length >= COURSE_QUIZ_MAX_ATTEMPTS;
 
-  const isOpen = (mod) => openState[mod.id] ?? mod.number === 1;
+  const firstAvailableId = outline.modules.find((m) => !m.comingSoon)?.id ?? null;
+  const moduleCount = outline.availableModuleCount;
+  // Há módulos, mas nenhum liberado: nada de "0 módulos · 0 aulas".
+  const allComingSoon = outline.modules.length > 0 && moduleCount === 0;
+  const countsLine = allComingSoon
+    ? 'Os módulos serão liberados em breve.'
+    : `${plural(moduleCount, 'módulo', 'módulos')} · ${plural(lessons.length, 'aula', 'aulas')}`;
+  const notice = course?.notice?.trim() ?? '';
+  const isOpen = (mod) => openState[mod.id] ?? mod.id === firstAvailableId;
   function toggle(mod) {
     setOpenState((prev) => ({ ...prev, [mod.id]: !isOpen(mod) }));
   }
@@ -292,6 +339,21 @@ export default function FormacaoPage() {
 
         {course && !loading && (
           <>
+            {notice && (
+              <div
+                role="note"
+                aria-label="Aviso do curso"
+                style={{
+                  display: 'flex', gap: '12px', alignItems: 'flex-start',
+                  marginBottom: '24px', padding: '14px 18px',
+                  background: 'var(--accent-soft)', border: '1px solid rgba(255,106,0,.3)', borderRadius: '8px',
+                  color: 'var(--text)', fontSize: '.95rem', lineHeight: 1.6,
+                }}
+              >
+                <span aria-hidden="true" style={{ color: 'var(--accent-text)', fontWeight: 700 }}>!</span>
+                <span style={{ whiteSpace: 'pre-line', minWidth: 0, overflowWrap: 'anywhere' }}>{notice}</span>
+              </div>
+            )}
             {/* Destaque */}
             <div className="formacao-hero" style={{ marginBottom: '40px' }}>
               <div style={{ aspectRatio: '16 / 9', borderRadius: '8px', overflow: 'hidden', border: '1px solid var(--line)' }}>
@@ -314,7 +376,7 @@ export default function FormacaoPage() {
                   />
                 )}
                 <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '.75rem', color: 'var(--muted)', marginBottom: '20px' }}>
-                  {plural(outline.modules.length, 'módulo', 'módulos')} · {plural(lessons.length, 'aula', 'aulas')} · Certificado ao concluir
+                  {allComingSoon ? 'Módulos em breve' : countsLine} · Certificado ao concluir
                 </div>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', gap: '16px', alignItems: 'center', marginBottom: '16px' }}>
@@ -367,14 +429,16 @@ export default function FormacaoPage() {
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '12px', flexWrap: 'wrap', marginBottom: '14px' }}>
               <h2 style={{ fontSize: '1.25rem', fontWeight: 700, margin: 0 }}>Conteúdo do curso</h2>
               <span style={{ fontFamily: 'Space Mono, monospace', fontSize: '.75rem', color: 'var(--muted)' }}>
-                {plural(outline.modules.length, 'módulo', 'módulos')} · {plural(lessons.length, 'aula', 'aulas')}
+                {countsLine}
               </span>
             </div>
             {outline.modules.length === 0 ? (
               <p style={{ color: 'var(--muted)', fontSize: '.95rem' }}>Os módulos serão adicionados em breve.</p>
             ) : (
               <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                {outline.modules.map((mod) => (
+                {outline.modules.map((mod) => (mod.comingSoon ? (
+                  <ComingSoonPanel key={mod.id} mod={mod} />
+                ) : (
                   <ModulePanel
                     key={mod.id}
                     mod={mod}
@@ -387,7 +451,7 @@ export default function FormacaoPage() {
                     lessonUrl={lessonUrl}
                     onOpenLesson={(id) => navigate(lessonUrl(id))}
                   />
-                ))}
+                )))}
               </div>
             )}
           </>

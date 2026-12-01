@@ -17,6 +17,9 @@ export const COURSE_QUIZ_MAX_ATTEMPTS = 2;
 export const COURSE_QUIZ_SIZE = 20;
 export const QUIZ_PASS_SCORE = 70;
 export const ACADEMY_LABEL = 'Neural Hub Academy';
+export const COMING_SOON_LABEL = 'Em breve';
+// Migração 44: courses.notice tem check de 300 caracteres.
+export const COURSE_NOTICE_MAX = 300;
 
 export const CONTENT_HAS_PROGRESS_MESSAGE = 'Há alunos com progresso; não é possível remover.';
 
@@ -154,33 +157,42 @@ export function formatCourseDuration(seconds) {
  * Conteúdo do curso como o aluno vê: módulos na ordem, aulas comuns e o
  * simulado do módulo por último (só quando tem perguntas). O simulado
  * fica fora da contagem de aulas. `quizQuestionCount` soma as perguntas
- * de todas as aulas quiz do curso, que formam o banco do simulado do curso.
- * @param {{ modules?: Array<{ id: string, title?: string, order?: number | null, lessons?: any[] | null }> | null } | null | undefined} course
+ * de todas as aulas quiz dos módulos disponíveis, que formam o banco do
+ * simulado do curso.
+ *
+ * Módulo "em breve" (`coming_soon`) continua na lista, com o número na
+ * ordem de todos os módulos, mas sem aulas, simulado nem duração: fica
+ * fora das contagens, do progresso, da sequência e do banco. O admin lê
+ * as aulas dele, por isso a regra não pode depender só do RLS.
+ * @param {{ modules?: Array<{ id: string, title?: string, order?: number | null, coming_soon?: boolean | null, lessons?: any[] | null }> | null } | null | undefined} course
  */
 export function buildCourseOutline(course) {
   const modules = [...(course?.modules ?? [])]
     .sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
     .map((mod, index) => {
+      const comingSoon = mod.coming_soon === true;
+      const base = { id: mod.id, title: mod.title ?? '', number: index + 1, comingSoon };
+      if (comingSoon) return { ...base, lessons: [], quiz: null, duration: 0, bankQuestions: 0 };
       const { regular, quiz, extraQuizzes } = splitModuleLessons(mod.lessons);
       const quizQuestions = quiz?.quiz_questions?.length ?? 0;
       const bankQuestions = [quiz, ...extraQuizzes]
         .filter(Boolean)
         .reduce((sum, q) => sum + (q.quiz_questions?.length ?? 0), 0);
       return {
-        id: mod.id,
-        title: mod.title ?? '',
-        number: index + 1,
+        ...base,
         lessons: regular,
         quiz: quiz && quizQuestions > 0 ? { ...quiz, questionCount: quizQuestions } : null,
         duration: regular.reduce((sum, l) => sum + (Number(l.duration) || 0), 0),
         bankQuestions,
       };
     });
-  const lessons = modules.flatMap((m) => m.lessons);
+  const available = modules.filter((m) => !m.comingSoon);
+  const lessons = available.flatMap((m) => m.lessons);
   return {
     modules,
+    availableModuleCount: available.length,
     lessons,
-    quizQuestionCount: modules.reduce((sum, m) => sum + m.bankQuestions, 0),
+    quizQuestionCount: available.reduce((sum, m) => sum + m.bankQuestions, 0),
   };
 }
 
