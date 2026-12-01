@@ -14,7 +14,9 @@ const eyebrowStyle = {
 function CourseCard({ course }) {
   const outline = buildCourseOutline(course);
   const lessonCount = outline.lessons.length;
-  const moduleCount = outline.modules.length;
+  const moduleCount = outline.availableModuleCount;
+  // Módulos cadastrados, mas todos "em breve".
+  const allComingSoon = outline.modules.length > 0 && moduleCount === 0;
   return (
     <Link
       to={`/formacoes/${course.slug}`}
@@ -36,11 +38,15 @@ function CourseCard({ course }) {
         </div>
         <div style={{ borderTop: '1px solid var(--line)', margin: '14px 0 10px' }} />
         <div style={{ fontFamily: 'Space Mono, monospace', fontSize: '.72rem', color: 'var(--muted)' }}>
-          <span aria-hidden="true">▷ </span>
-          {lessonCount} aula{lessonCount !== 1 ? 's' : ''}
-          {' · '}
-          <span aria-hidden="true">≋ </span>
-          {moduleCount} módulo{moduleCount !== 1 ? 's' : ''}
+          {allComingSoon ? 'Em breve' : (
+            <>
+              <span aria-hidden="true">▷ </span>
+              {lessonCount} aula{lessonCount !== 1 ? 's' : ''}
+              {' · '}
+              <span aria-hidden="true">≋ </span>
+              {moduleCount} módulo{moduleCount !== 1 ? 's' : ''}
+            </>
+          )}
         </div>
       </div>
     </Link>
@@ -59,7 +65,7 @@ export default function FormacoesPage() {
     Promise.resolve(
       supabase
         .from('courses')
-        .select('id, slug, title, cover_url, order, modules(id, order, lessons(id, lesson_type, order))')
+        .select('id, slug, title, cover_url, order, modules(id, order, coming_soon, lessons(id, lesson_type, order))')
         .eq('status', 'published')
         .order('order', { ascending: true }),
     ).then(({ data, error: loadError }) => {

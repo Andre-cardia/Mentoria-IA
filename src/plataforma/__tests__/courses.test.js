@@ -118,6 +118,26 @@ describe('conteúdo do curso para o aluno', () => {
     expect(outline.quizQuestionCount).toBe(2);
   });
 
+  it('módulo em breve fica na lista e na numeração, mas fora de aulas, contagens, sequência e banco', () => {
+    const withSoon = {
+      modules: [
+        ...course.modules,
+        {
+          id: 'm3', order: 2, coming_soon: true,
+          // O admin lê as aulas do módulo em breve; o esboço não pode usá-las.
+          lessons: [{ id: 'z', order: 0, duration: 999 }, { id: 'q3', lesson_type: 'quiz', order: 1, quiz_questions: [{ id: 'w' }] }],
+        },
+      ],
+    };
+    const outline = buildCourseOutline(withSoon);
+    expect(outline.modules.map((m) => [m.id, m.number, m.comingSoon])).toEqual([['m1', 1, false], ['m2', 2, false], ['m3', 3, true]]);
+    expect(outline.modules[2]).toMatchObject({ lessons: [], quiz: null, duration: 0, bankQuestions: 0 });
+    expect(outline.availableModuleCount).toBe(2);
+    expect(outline.lessons.map((l) => l.id)).toEqual(['a', 'b', 'c']);
+    expect(outline.quizQuestionCount).toBe(2);
+    expect(courseSequence(outline).map((l) => l.id)).toEqual(['a', 'b', 'q1', 'c']);
+  });
+
   it('navega aulas e depois o simulado de cada módulo', () => {
     expect(courseSequence(buildCourseOutline(course)).map((l) => l.id)).toEqual(['a', 'b', 'q1', 'c']);
   });

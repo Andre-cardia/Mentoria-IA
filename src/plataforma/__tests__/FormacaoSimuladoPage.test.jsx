@@ -173,7 +173,25 @@ describe('FormacaoSimuladoPage — simulado do curso', () => {
     await waitFor(() => expect(starts).toBe(2));
     expect(await screen.findByRole('button', { name: /Enviar respostas \(0\/2\)/ })).toBeDisabled();
     expect(screen.getByTestId('course-quiz-status')).toHaveTextContent('Tentativas: 1 de 2');
-    expect(screen.getByRole('alert')).toHaveTextContent('já tinha sido enviada');
+    expect(screen.getByRole('alert')).toHaveTextContent('não vale mais');
+  });
+
+  it('tentativa descartada ou simulado mudou (22023) também recomeça com aviso', async () => {
+    let starts = 0;
+    h.rpc = vi.fn((name) => {
+      if (name === 'start_course_quiz') {
+        starts += 1;
+        return Promise.resolve({ data: { ...DRAW, attempt_id: `att-${starts}` }, error: null });
+      }
+      return Promise.resolve({ data: null, error: { code: '22023', message: 'O simulado mudou desde o sorteio' } });
+    });
+    renderPage();
+    await userEvent.click(await screen.findByText('Uma instrução'));
+    await userEvent.click(screen.getByText('Um banco'));
+    await userEvent.click(screen.getByRole('button', { name: /Enviar respostas \(2\/2\)/ }));
+    await waitFor(() => expect(starts).toBe(2));
+    expect(await screen.findByRole('alert')).toHaveTextContent('o simulado mudou');
+    expect(screen.getByRole('button', { name: /Enviar respostas \(0\/2\)/ })).toBeDisabled();
   });
 
   it('pergunta sem opções não trava o envio', async () => {

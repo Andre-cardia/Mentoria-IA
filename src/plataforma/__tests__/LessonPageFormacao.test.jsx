@@ -158,4 +158,31 @@ describe('LessonPage na rota das Formações', () => {
     expect(screen.getByRole('button', { name: 'Marcar como concluída' })).toBeInTheDocument();
     expect(h.fake.calls.some((c) => c.table === 'courses')).toBe(false);
   });
+
+  it('aula de módulo em breve não abre e sai da navegação (admin lê a aula, o esboço não)', async () => {
+    const soon = {
+      ...COURSE,
+      modules: [
+        COURSE.modules[0],
+        { ...COURSE.modules[1], coming_soon: true },
+      ],
+    };
+    h.handler = (call) => {
+      if (call.table === 'lessons') {
+        const id = eqValue(call, 'id');
+        return { data: LESSONS[id] ?? (id === 'l3' ? { id: 'l3', title: 'Prompt básico', lesson_type: 'video' } : null), error: null };
+      }
+      if (call.table === 'courses') return { data: soon, error: null };
+      return { data: null, error: { message: 'inesperado' } };
+    };
+    const { unmount } = renderAt('/formacoes/fundamentos-da-ia/aulas/l3');
+    expect(await screen.findByText('Aula não encontrada nesta formação.')).toBeInTheDocument();
+    expect(h.fake.calls.find((c) => c.table === 'courses').columns).toContain('coming_soon');
+    unmount();
+
+    // O simulado do módulo 1 é o fim da sequência: nada do módulo em breve vem depois.
+    renderAt('/formacoes/fundamentos-da-ia/aulas/q1');
+    await screen.findByText('quiz 2');
+    expect(screen.queryByRole('link', { name: 'Próxima →' })).toBeNull();
+  });
 });

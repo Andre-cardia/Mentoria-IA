@@ -37,3 +37,12 @@
 - source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3-experiencia-do-aluno-nas-formacoes.md`
   summary: Em submit_quiz_attempt, pergunta sem opção correta ainda entra no total (nota máxima abaixo de 100%); a função da mentoria ficou idêntica à migração 35 de propósito.
   evidence: v_total conta todas as quiz_questions da aula, mas o join com a opção correta só acha as que têm is_correct.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3a-modulo-em-breve-e-aviso-do-curso.md`
+  summary: Criar testes automatizados de banco (SQL/pgTAP) para o módulo "em breve": RLS de modules/lessons/quiz_questions/materials, submit_quiz_attempt (42501), start_course_quiz (sorteio e descarte) e submit_course_quiz (22023 com pergunta indisponível).
+  evidence: Hoje só o ensaio manual em produção com rollback (/tmp/ensaio44/ensaio.sql) cobre essas regras; os testes do front simulam o banco.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3a-modulo-em-breve-e-aviso-do-curso.md`
+  summary: lesson_progress ainda aceita marcar como concluída uma aula de módulo "em breve" (aba antiga aberta antes da marcação); avaliar exigir can_read_module na escrita.
+  evidence: A policy de escrita de lesson_progress não consulta o módulo; só a leitura da aula é fechada pelo RLS.
+- source_spec: `_bmad-output/specs/spec-formacoes/stories/15-3a-modulo-em-breve-e-aviso-do-curso.md`
+  summary: A regra de conclusão e do certificado (15-5) precisa decidir se módulos "em breve" contam: hoje o progresso da tela os ignora, então o aluno chega a 100% só com os módulos liberados.
+  evidence: buildCourseOutline exclui módulos coming_soon de aulas, progresso e banco do simulado.
