@@ -7,6 +7,7 @@ import materialsRoutes from "./routes/materials.js";
 import profileRoutes from "./routes/profile.js";
 import blogRoutes from "./routes/blog.js";
 import firstPasswordHandler from "../api/auth/first-password.js";
+import aulaoInscricao from "../api/aulao-inscricao.js";
 import { PORT } from "./config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -26,6 +27,7 @@ app.use(express.json({
 
 // A troca de senha atende os builds Vercel e o servidor local.
 app.post("/api/auth/first-password", firstPasswordHandler);
+app.post("/api/aulao-inscricao", express.urlencoded({ extended: false, limit: "4kb" }), aulaoInscricao);
 
 // Rotas da API de pagamento
 app.use("/api/pagbank", pagbankRoutes);

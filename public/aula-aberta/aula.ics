@@ -1,0 +1,22 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Neural Hub//Aula aberta//PT-BR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:aula-aberta-20261217@neuralhub.ia.br
+DTSTAMP:20261214T143931Z
+SEQUENCE:4
+DTSTART:20261217T220000Z
+SUMMARY:O Colapso da Previsibilidade da IA: Como Proteger Empresas de Risco
+ s que Ainda Não Sabemos Dimensionar?
+DESCRIPTION:Aula com o Dr. Juan Pablo Boeira. Confira o link de acesso
+  no grupo de WhatsApp da aula.
+LOCATION:Online
+URL:https://neuralhub.ia.br/juan/obrigado
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:A aula da Neural Hub começa em 15 minutos.
+END:VALARM
+END:VEVENT
+END:VCALENDAR

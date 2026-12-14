@@ -22,6 +22,8 @@ function rotasLocais(server) {
     }
 
     const paginas = {
+      '/juan': '/aula-aberta/index.html',
+      '/juan/obrigado': '/aula-aberta/obrigado.html',
       '/lead': '/lead.html',
       '/brand': '/brand.html',
       '/obrigado': '/obrigado.html',

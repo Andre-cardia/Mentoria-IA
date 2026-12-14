@@ -11,6 +11,11 @@ function doPost(evento) {
   if (!evento.postData || evento.postData.length > 4096) return resposta('invalida');
   let dados;
   try { dados = JSON.parse(evento.postData.contents); } catch { return resposta('invalida'); }
+  // Cada edição tem sua própria lista. A aba nunca é escolhida pelo visitante.
+  const aulaAberta = dados && dados.edicao === '2026-12-17';
+  if (dados && dados.edicao !== undefined && !aulaAberta) return resposta('invalida');
+  const nomeAba = aulaAberta ? 'Aula aberta 17-12-2026' : ABA;
+  if (aulaAberta) dados = dados.participante;
   if (!dados || typeof dados.nome !== 'string' || typeof dados.email !== 'string' || typeof dados.whatsapp !== 'string') return resposta('invalida');
   const nome = dados.nome.trim();
   const email = dados.email.trim().toLowerCase();
@@ -22,9 +27,9 @@ function doPost(evento) {
   if (!trava.tryLock(7000)) return resposta('tente_novamente');
   try {
     const planilha = SpreadsheetApp.openById(PLANILHA);
-    let aba = planilha.getSheetByName(ABA);
+    let aba = planilha.getSheetByName(nomeAba);
     if (!aba) {
-      aba = planilha.insertSheet(ABA, 0);
+      aba = planilha.insertSheet(nomeAba, 0);
       aba.getRange('A1:D1').setValues([['Data da inscrição', 'Nome e sobrenome', 'E-mail', 'WhatsApp']]).setFontWeight('bold');
       aba.setFrozenRows(1);
       aba.setColumnWidths(1, 4, 200);
@@ -34,6 +39,7 @@ function doPost(evento) {
       .matchCase(false).matchEntireCell(true).useRegularExpression(false).findNext();
     if (!existente) {
       const linha = ultima + 1;
+      if (linha > aba.getMaxRows()) aba.insertRowsAfter(ultima, 100);
       aba.getRange(linha, 2, 1, 3).setNumberFormat('@');
       aba.getRange(linha, 1, 1, 4).setValues([[new Date(), valorTexto(nome), valorTexto(email), whatsapp]]);
       aba.getRange(linha, 1).setNumberFormat('dd/mm/yyyy hh:mm:ss');

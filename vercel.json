@@ -14,6 +14,8 @@
     {"source": "/governanca-ia/:path*", "has": [{"type": "host", "value": "neuralhub.ia.br"}], "destination": "https://mentoria.neuralhub.ia.br/governanca-ia/:path*", "permanent": false}
   ],
   "rewrites": [
+    {"source": "/juan", "destination": "/aula-aberta/index.html"},
+    {"source": "/juan/obrigado", "destination": "/aula-aberta/obrigado.html"},
     {"source": "/aulao", "has": [{"type": "host", "value": "neuralhub.ia.br"}], "destination": "/aulao/index.html"},
     {"source": "/aulao/obrigado", "has": [{"type": "host", "value": "neuralhub.ia.br"}], "destination": "/aulao/obrigado.html"},
     {"source": "/zero-to-hero", "destination": "/zero-to-hero/index.html"},
