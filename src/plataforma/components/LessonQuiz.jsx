@@ -143,7 +143,7 @@ export default function LessonQuiz({ lessonId, maxAttempts = null }) {
     return () => { cancelled = true; };
   }, [lessonId]);
 
-  const loadAttempts = useCallback((userId, isCancelled = () => false) => supabase
+  const loadAttempts = useCallback((userId, isCancelled = /** @returns {boolean} */ () => false) => supabase
     .from('quiz_attempts')
     .select('id, score, completed_at')
     .eq('lesson_id', lessonId)

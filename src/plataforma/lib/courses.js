@@ -140,7 +140,7 @@ export const LESSON_TYPE_LABEL = { video: 'Vídeo', text: 'Leitura', activity: '
 /**
  * Duração legível a partir de minutos (unidade de `lessons.duration`):
  * "12 min", "1h", "1h 05min".
- * @param {number | null | undefined} minutes
+ * @param {number | string | null | undefined} minutes
  * @returns {string | null}
  */
 export function formatCourseDuration(minutes) {
