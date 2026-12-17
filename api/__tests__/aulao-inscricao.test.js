@@ -165,6 +165,15 @@ describe('Página de janeiro', () => {
     expect(lp).toMatch(/<audio controls preload="none"/);
     expect(lp).not.toMatch(/<(?:audio|video)[^>]*autoplay/);
   });
+  it('permite ouvir Titan pelo cabeçalho, durante o filme e depois dos créditos', () => {
+    const cabecalho = lp.split('</header>')[0];
+    const [convite, controles] = lp.split('class="encore"')[1].split('class="controls"');
+    for (const trecho of [cabecalho, convite, controles]) {
+      expect(trecho).toMatch(/<a class="listen[^"]*" href="\/aula0127\/midia\/titan\.mp3"/);
+    }
+    expect(cabecalho).toContain('Ouvir trilha');
+    expect(statSync(new URL('../../public/aula0127/midia/titan.mp3', import.meta.url)).size).toBeGreaterThan(0);
+  });
   it('oferece o filme compacto e mantém a versão principal disponível', () => {
     const arquivos = lp.match(/data-mobile="(\/aula0127\/midia\/filme-mobile\.mp4)"\s+href="(\/aula0127\/midia\/filme\.mp4)"/);
     expect(arquivos).toBeTruthy();

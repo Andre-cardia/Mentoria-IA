@@ -31,6 +31,16 @@ img {display:block;max-width:100%;height:auto}
 .bar nav a,.outline {font-size:clamp(14px,1.08vw,20px);letter-spacing:-.01em;padding-block:10px}
 .bar a:hover,footer a:hover,.film:hover,.demo:hover {color:white}
 .end {gap:2vw}
+.soundtrack {display:inline-flex;align-items:center;justify-content:center;gap:.55em;min-height:44px;font-size:clamp(14px,1.08vw,20px);white-space:nowrap;font-weight:550;color:#d5eaff}
+.soundtrack svg {width:1.42em;height:1.42em;color:var(--blue)}
+.bar .soundtrack {min-width:7.1em}
+.end .outline {white-space:nowrap}
+.soundtrack.playing svg {color:var(--peach)}
+.soundtrack:hover svg {color:white}
+@media (min-width:901px) and (max-width:1160px) {
+  .bar nav {position:static;transform:none;gap:2.1vw}
+  .end {gap:1.5vw}
+}
 .outline,.primary {border-radius:3px;justify-content:space-between;gap:1.45em;transition:color .2s,background .2s,border-color .2s}
 .outline {color:#d4dfed;border:1px solid #465367;padding:10px 16px}
 .outline:hover {border-color:var(--blue);background:#102238}
@@ -205,6 +215,8 @@ dialog[open] {animation:entrada .32s ease-out}
 .controls .primary {font-size:15px;min-height:42px;padding:9px 15px}
 .close {font-size:34px;line-height:1;width:44px;height:44px;flex:none}
 .file {font-size:14px;color:var(--muted)}
+.controls .soundtrack {display:none}
+.cinema video:not([hidden]) ~ .controls .soundtrack {display:inline-flex;font-size:14px}
 video {width:100%;max-height:calc(100dvh - 136px);aspect-ratio:16/9;display:block;background:#000}
 .portrait video {aspect-ratio:9/16}
 video::cue {font-size:clamp(14px,2vw,32px)}
@@ -364,6 +376,11 @@ html:has(.track:not([hidden])) {scroll-padding-top:calc(var(--bar) + 50px)}
   .space.globe:after {display:none}
 }
 @media (max-width:560px) {
+  .bar .soundtrack {font-size:13px;gap:.42em}
+  .bar .end {gap:8px}
+  .cinema .controls .primary {font-size:14px;padding-inline:10px;gap:8px}
+  .cinema video:not([hidden]) ~ .controls {gap:6px}
+  .cinema video:not([hidden]) ~ .controls .soundtrack {font-size:13px;gap:5px}
   .final {background-image:linear-gradient(90deg,#020710f5 0%,#020710a6 56%,#02071012),url(arte/decolagem.webp)}
   .window:not(.portrait) video {aspect-ratio:1.28}
   .signature {display:none}
@@ -394,7 +411,19 @@ html:has(.track:not([hidden])) {scroll-padding-top:calc(var(--bar) + 50px)}
 @media (max-width:560px) and (max-height:620px) {
   .journey .hero .intro {display:none}
 }
+@media (max-width:450px) {
+  .bar:has(.soundtrack) {padding-inline:3vw}
+  .bar:has(.soundtrack) .outline svg {display:none}
+  .bar:has(.soundtrack) .brand img {width:26vw}
+  .bar:has(.soundtrack) .outline {padding-inline:8px}
+  .cinema video:not([hidden]) ~ .controls .primary svg {display:none}
+}
 @media (max-width:365px) {
+  .bar .end {gap:6px}
+  .bar .soundtrack {font-size:12px}
+  .bar .menu {width:29px}
+  .bar:has(.soundtrack) .outline {font-size:12px;padding-inline:6px}
+  .cinema .file {font-size:12px}
   .window.cinema.portrait .encore .listen {padding-inline:12px;font-size:14px}
   .bar .brand img {width:98px}
   .brand span {font-size:7px}

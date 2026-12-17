@@ -5,23 +5,42 @@ const janela = selecionar('dialog');
 const video = selecionar('video');
 const trilha = selecionar('.track');
 const musica = trilha.querySelector('audio');
+const atalhoTrilha = selecionar('.bar .soundtrack');
 const convite = selecionar('.encore');
 const painel = selecionar('.window');
 
 // A faixa inteira só é transferida depois da escolha do visitante.
 let origemTrilha;
+function atualizarTrilha() {
+  const tocando = !musica.paused && !musica.ended;
+  const retomar = musica.currentTime > 0 && !musica.ended;
+  const acao = tocando ? 'Pausar' : retomar ? 'Retomar' : 'Ouvir';
+  atalhoTrilha.querySelector('span').textContent = acao === 'Ouvir' ? 'Ouvir trilha' : acao;
+  atalhoTrilha.setAttribute('aria-label', acao + ' trilha do filme, Titan de Scott Buckley');
+  atalhoTrilha.classList.toggle('playing', tocando);
+}
+for (const evento of ['play', 'pause', 'ended', 'emptied']) {
+  musica.addEventListener(evento, atualizarTrilha);
+}
 document.querySelectorAll('.listen').forEach(link => {
   link.addEventListener('click', evento => {
     if (evento.metaKey || evento.ctrlKey || evento.shiftKey || evento.altKey) return;
     evento.preventDefault();
-    origemTrilha = janela.open ? selecionar('.film') : link;
-    if (janela.open) janela.close();
+    if (link === atalhoTrilha && !musica.paused) {
+      musica.pause();
+      return;
+    }
+    origemTrilha = janela.open ? atalhoTrilha : link;
+    if (janela.open) {
+      video.pause();
+      janela.close();
+    }
     if (!musica.hasAttribute('src')) {
       musica.src = link.href;
       musica.volume = 0.5;
     }
     trilha.hidden = false;
-    musica.focus({ preventScroll: true });
+    if (link !== atalhoTrilha) musica.focus({ preventScroll: true });
     musica.play().catch(() => { /* O player nativo permite retomar. */ });
   });
 });

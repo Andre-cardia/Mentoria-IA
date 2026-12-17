@@ -23,6 +23,7 @@
   <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="def">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15"/></symbol>
     <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5 21 12 6 20.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="sound" viewBox="0 0 24 24"><path d="M2 10v4M7 6v12M12 2v20M17 8v8M22 5v14" stroke-linecap="round" stroke-width="2"/></symbol>
     <symbol id="down" viewBox="0 0 24 24"><path d="M12 2v19M4 13l8 8 8-8"/></symbol>
   </svg>
   <header class="bar">
@@ -30,7 +31,11 @@
     <nav aria-label="Principal" id="links">
       <a href="#aula">O aulão</a><a href="#mentoria">A mentoria</a><a href="#depoimentos">Depoimentos</a><a href="#duvidas">Dúvidas</a>
     </nav>
-    <div class="end"><a class="outline" href="#inscricao">Inscrever-se <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+    <div class="end">
+      <a class="listen soundtrack" href="/aula0127/midia/titan.mp3" aria-label="Ouvir trilha do filme, Titan de Scott Buckley">
+        <svg aria-hidden="true"><use href="#sound"/></svg><span>Ouvir trilha</span>
+      </a>
+      <a class="outline" href="#inscricao">Inscrever-se <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       <button class="menu" aria-controls="links" aria-expanded="false" aria-label="Menu"><i></i><i></i></button>
     </div>
   </header>
@@ -250,7 +255,11 @@
           <button class="again">Rever o filme</button>
         </div>
       </div>
-      <div class="controls"><a class="file">Abrir vídeo</a><a class="primary" href="#inscricao">Inscrever-se <svg aria-hidden="true"><use href="#arrow"/></svg></a></div>
+      <div class="controls">
+        <a class="file">Abrir vídeo</a>
+        <a class="listen soundtrack" href="/aula0127/midia/titan.mp3"><svg aria-hidden="true"><use href="#sound"/></svg>Ouvir trilha</a>
+        <a class="primary" href="#inscricao">Inscrever-se <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
     </div>
   </dialog>
 </body>
