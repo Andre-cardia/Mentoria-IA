@@ -12,9 +12,10 @@ function doPost(evento) {
   let dados;
   try { dados = JSON.parse(evento.postData.contents); } catch { return resposta('invalida'); }
   // Cada edição tem sua própria lista. A aba nunca é escolhida pelo visitante.
-  const aulaAberta = dados && dados.edicao === '2026-12-17';
+  const janeiro = dados && dados.edicao === '2027-01-14';
+  const aulaAberta = janeiro || (dados && dados.edicao === '2026-12-17');
   if (dados && dados.edicao !== undefined && !aulaAberta) return resposta('invalida');
-  const nomeAba = aulaAberta ? 'Aula aberta 17-12-2026' : ABA;
+  const nomeAba = janeiro ? 'Aulão 14-01-2027' : aulaAberta ? 'Aula aberta 17-12-2026' : ABA;
   if (aulaAberta) dados = dados.participante;
   if (!dados || typeof dados.nome !== 'string' || typeof dados.email !== 'string' || typeof dados.whatsapp !== 'string') return resposta('invalida');
   const nome = dados.nome.trim();

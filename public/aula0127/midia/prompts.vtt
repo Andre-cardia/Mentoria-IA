@@ -1,0 +1,55 @@
+WEBVTT
+
+00:00:00.200 --> 00:00:03.940
+Você vai definir a persona,
+o engenheiro civil,
+
+00:00:03.940 --> 00:00:05.920
+aja como especialista em segurança,
+
+00:00:05.920 --> 00:00:07.880
+aja como um professor de matemática.
+
+00:00:07.880 --> 00:00:09.800
+Você está definindo a persona,
+
+00:00:09.800 --> 00:00:16.200
+dizendo como a IA deve se portar
+naquele momento, o modelo.
+
+00:00:16.200 --> 00:00:20.040
+Contexto, para quem,
+com que objetivo, restrições.
+
+00:00:20.040 --> 00:00:24.880
+Você vai definir o contexto daquilo
+que você vai estar criando no seu prompt.
+
+00:00:24.880 --> 00:00:26.120
+Aí, depois nós temos a tarefa.
+
+00:00:26.120 --> 00:00:29.700
+Qual é a tarefa que ele tem que executar?
+
+00:00:29.700 --> 00:00:34.100
+Tem que ser definida a tarefa
+de forma clara e direta, objetiva.
+
+00:00:34.100 --> 00:00:36.400
+E, finalmente, a saída.
+
+00:00:36.400 --> 00:00:37.900
+Definir qual é o formato de saída.
+
+00:00:37.900 --> 00:00:40.020
+Eu quero que você me responda
+em três parágrafos,
+
+00:00:40.020 --> 00:00:42.920
+em tantas palavras, em lista, em tabela,
+
+00:00:42.920 --> 00:00:45.500
+no formato JSON e assim por diante.
+
+00:00:45.500 --> 00:00:47.500
+Então, persona, contexto, tarefa e saída.

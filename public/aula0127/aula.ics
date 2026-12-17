@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Neural Hub Academy//Engenharia de IA//PT-BR
+CALSCALE:GREGORIAN
+BEGIN:VEVENT
+UID:aula0127@neuralhub.ia.br
+DTSTAMP:20261217T143000Z
+DTSTART:20270114T223000Z
+SUMMARY:Aulão de Engenharia de IA com André Cardia
+DESCRIPTION:Consulte o link da transmissão no grupo de WhatsApp
+  da Neural Hub Academy.
+LOCATION:Online
+URL:https://neuralhub.ia.br/aula0127/obrigado
+BEGIN:VALARM
+TRIGGER:-PT15M
+ACTION:DISPLAY
+DESCRIPTION:O aulão começa em 15 minutos.
+END:VALARM
+END:VEVENT
+END:VCALENDAR

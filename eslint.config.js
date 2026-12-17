@@ -45,7 +45,7 @@ export default defineConfig([
     languageOptions: { globals: globals.browser },
   },
   {
-    files: ['public/identidade-neuralhub/*.js', 'public/aula-aberta/*.js'],
+    files: ['public/identidade-neuralhub/*.js', 'public/aula-aberta/*.js', 'public/aula0127/*.js'],
     languageOptions: { globals: globals.browser },
   },
   {

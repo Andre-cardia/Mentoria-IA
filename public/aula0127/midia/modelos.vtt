@@ -1,0 +1,37 @@
+WEBVTT
+
+00:00:00.207 --> 00:00:04.847
+E quanto maior o modelo, geralmente
+também aumenta a latência.
+
+00:00:04.847 --> 00:00:05.517
+O que é latência?
+
+00:00:05.517 --> 00:00:08.707
+A latência é o tempo que vai levar
+para o nosso prompt
+
+00:00:08.707 --> 00:00:11.087
+chegar até o servidor,
+lá no data center,
+
+00:00:11.087 --> 00:00:13.607
+ser processado dentro de uma GPU,
+
+00:00:13.607 --> 00:00:15.887
+vai ser processado e depois
+retorna com a resposta.
+
+00:00:15.887 --> 00:00:19.927
+O tempo de ida e de volta
+vai ser chamado de latência.
+
+00:00:19.927 --> 00:00:22.687
+Então a nossa latência aqui
+nesse nosso exemplo é de...
+
+00:00:22.687 --> 00:00:25.907
+Soma aqui 3 mais 15 mais 2,
+
+00:00:25.907 --> 00:00:27.807
+20 segundos. É o tempo de latência.

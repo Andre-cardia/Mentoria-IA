@@ -1,0 +1,31 @@
+WEBVTT
+
+00:00:00.220 --> 00:00:02.260
+Como é que funciona a skill, tá?
+
+00:00:02.260 --> 00:00:04.480
+O usuário faz uma pergunta.
+
+00:00:04.480 --> 00:00:07.470
+O agente interpreta aquela pergunta
+
+00:00:07.470 --> 00:00:12.660
+e avalia se ele tem uma skill
+mais relevante para responder.
+
+00:00:12.660 --> 00:00:15.080
+Se ele encontrar aquela skill,
+
+00:00:15.080 --> 00:00:19.460
+então ele vai carregar aquela skill
+direto ali no prompt,
+
+00:00:19.460 --> 00:00:24.250
+para poder fazer a execução dela
+junto com o prompt, tá?
+
+00:00:24.250 --> 00:00:25.640
+Para poder entregar uma resposta.
+
+00:00:25.640 --> 00:00:28.160
+Então, basicamente, é assim que funciona.

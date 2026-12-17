@@ -1,0 +1,53 @@
+WEBVTT
+
+00:00:00.160 --> 00:00:02.670
+Então, o que essa spec define?
+
+00:00:02.670 --> 00:00:06.080
+O contexto. Qual é o problema
+que estamos resolvendo e por quê?
+
+00:00:06.080 --> 00:00:07.630
+Quais são os requisitos?
+
+00:00:07.630 --> 00:00:11.180
+O que o sistema deve fazer
+e como ele deve se comportar?
+
+00:00:11.180 --> 00:00:12.970
+Quais são as regras de negócio?
+
+00:00:12.970 --> 00:00:16.470
+As regras que governam
+o domínio do problema.
+
+00:00:16.470 --> 00:00:20.420
+Arquitetura. Como o sistema
+será estruturado tecnicamente?
+
+00:00:20.420 --> 00:00:23.240
+Contratos. Como os componentes
+se comunicam?
+
+00:00:23.240 --> 00:00:27.570
+Restrições. Limitações técnicas
+e de negócio que devemos respeitar.
+
+00:00:27.570 --> 00:00:32.240
+Critérios de aceite. Como validaremos
+que o sistema está pronto?
+
+00:00:32.240 --> 00:00:34.700
+Certo? Então aqui, ó.
+
+00:00:34.700 --> 00:00:38.060
+Com uma spec clara,
+a IA não precisa adivinhar.
+
+00:00:38.060 --> 00:00:41.600
+Ela entende, planeja e executa
+com precisão. Certo?
+
+00:00:41.600 --> 00:00:45.630
+Então, tudo se trata, pessoal,
+de engenharia de contexto.

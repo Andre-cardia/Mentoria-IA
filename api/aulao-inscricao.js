@@ -15,8 +15,9 @@ export default async function handler(req, res) {
   res.setHeader('Cache-Control', 'no-store');
   if (req.method !== 'POST') return res.status(405).setHeader('Allow', 'POST').end();
   const body = typeof req.body === 'string' ? Object.fromEntries(new URLSearchParams(req.body)) : req.body || {};
-  const aulaAberta = body.edicao === '2026-12-17';
-  const pagina = aulaAberta ? '/juan' : '/aulao';
+  const janeiro = body.edicao === '2027-01-14';
+  const aulaAberta = janeiro || body.edicao === '2026-12-17';
+  const pagina = janeiro ? '/aula0127' : aulaAberta ? '/juan' : '/aulao';
   const json = aulaAberta && req.headers?.accept === 'application/json';
   const erro = status => json
     ? res.status(status).json({ erro: mensagens[status] })
@@ -33,7 +34,7 @@ export default async function handler(req, res) {
   if (!destino || !/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(destino)) return erro(503);
   // Um Apps Script antigo deve rejeitar a nova edição, sem gravá-la na lista anterior.
   const participante = { nome, email, whatsapp };
-  const dados = aulaAberta ? { edicao: '2026-12-17', participante } : participante;
+  const dados = aulaAberta ? { edicao: body.edicao, participante } : participante;
   try {
     const escrita = await fetch(destino, {
       method: 'POST',
@@ -47,7 +48,7 @@ export default async function handler(req, res) {
     }
     if (aulaAberta) {
       if (json) return res.status(200).json({ inscricao: 'registrada' });
-      return res.status(303).setHeader('Location', '/juan/obrigado').end();
+      return res.status(303).setHeader('Location', pagina + '/obrigado').end();
     }
     const deveMedirLead = !('eventoLead' in resultado) || resultado.eventoLead !== null;
     if (deveMedirLead && process.env.AULAO_CONVERSION_KEY) {
